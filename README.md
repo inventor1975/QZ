@@ -1,8 +1,8 @@
-# QZ — quantum questions read by the zero-trust judge, and the Agda twin of ZTL and VR
+# QZ — a system of two logics, quantum logic and ZTL, in one judge; and the Agda twin of ZTL and VR
 
-QZ asks the [ZTL](https://github.com/inventor1975/ZTL) judge about quantum documents: a state, the questions
-asked of it, the answers recorded, and a claim. It reads each claim three ways and says which reading gives
-which verdict:
+QZ joins two logics without merging them: quantum logic (the lattice of subspaces) and
+[ZTL](https://github.com/inventor1975/ZTL), the zero-trust logic. One judge reads a quantum document — a state, the
+questions asked of it, the answers recorded, and a claim — in both, and says which reading gives which verdict:
 
 - **strict** — the kernel's own verdict, with nothing assumed about questions nobody asked;
 - **if stable** — as if every answer existed before it was asked (one joint table of values);
