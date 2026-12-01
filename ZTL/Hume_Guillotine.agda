@@ -34,14 +34,17 @@ facts-preserved : (M : DescModel) (o : Act M → Set) (a : Act M) → NFact (ext
 facts-preserved M o a = mk↔ (λ h → h) (λ h → h)
 
 -- NO OUGHT FROM IS: two models of the same descriptions disagree on every contingent ought-sentence.
+-- Stated on the two extensions of M themselves, the facts-identity in the statement (2026-12-02, with the Lean twin).
 ought-underdetermined : (M : DescModel) →
-  Σℓ NormedModel (λ N → (NAct N ≡ Act M) ×ℓ Σ (NAct N) (Ought N)) ×ℓ Σℓ NormedModel (λ N → (NAct N ≡ Act M) ×ℓ ¬ Σ (NAct N) (Ought N))
-ought-underdetermined M = (extend M (λ _ → ⊤) , refl , witness M , tt) , (extend M (λ _ → ⊥) , refl , λ p → Prelude.Base.snd p)
+  Σ (Act M) (Ought (extend M (λ _ → ⊤))) ×ℓ ¬ Σ (Act M) (Ought (extend M (λ _ → ⊥)))
+    ×ℓ ((o : Act M → Set) (a : Act M) → NFact (extend M o) a ↔ Fact M a)
+ought-underdetermined M = (witness M , tt) , (λ p → Prelude.Base.snd p) , (λ o a → mk↔ (λ h → h) (λ h → h))
 
 -- THE BRIDGE, AND ONLY THE BRIDGE: with a premise mentioning ought, bare modus ponens.
 bridge-delivers : (N : NormedModel) → ((a : NAct N) → NFact N a → Ought N a) → (a : NAct N) → NFact N a → Ought N a
 bridge-delivers N bridge a h = bridge a h
 
 -- And the bridge is NECESSARY: the same facts coexist with the opposite norms.
-bridge-necessary : (M : DescModel) → Σℓ NormedModel (λ N → Ought N ≡ (λ _ → ⊤)) ×ℓ Σℓ NormedModel (λ N → Ought N ≡ (λ _ → ⊥))
-bridge-necessary M = (extend M (λ _ → ⊤) , refl) , (extend M (λ _ → ⊥) , refl)
+bridge-necessary : (M : DescModel) →
+  ((a : Act M) → Ought (extend M (λ _ → ⊤)) a) ×ℓ ((a : Act M) → ¬ Ought (extend M (λ _ → ⊥)) a)
+bridge-necessary M = (λ _ → tt) , (λ _ h → h)

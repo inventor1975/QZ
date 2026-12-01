@@ -34,9 +34,11 @@ thinking-preserved : (M : ThoughtModel) (o : Event M → Set) (e : Event M) → 
 thinking-preserved M o e = mk↔ (λ h → h) (λ h → h)
 
 -- NO SUBJECT FROM THINKING.
+-- Stated on the two extensions of M themselves (2026-12-02, with the Lean twin).
 bearer-underdetermined : (M : ThoughtModel) →
-  Σℓ BearerModel (λ N → (BEvent N ≡ Event M) ×ℓ Σ (BEvent N) (Owned N)) ×ℓ Σℓ BearerModel (λ N → (BEvent N ≡ Event M) ×ℓ ¬ Σ (BEvent N) (Owned N))
-bearer-underdetermined M = (extend M (λ _ → ⊤) , refl , witness M , tt) , (extend M (λ _ → ⊥) , refl , λ p → Prelude.Base.snd p)
+  Owned (extend M (λ _ → ⊤)) (witness M) ×ℓ ¬ Σ (Event M) (Owned (extend M (λ _ → ⊥)))
+    ×ℓ ((o : Event M → Set) (e : Event M) → BThinking (extend M o) e ↔ Thinking M e)
+bearer-underdetermined M = tt , (λ p → Prelude.Base.snd p) , (λ o e → mk↔ (λ h → h) (λ h → h))
 
 -- SENSUS EST, ERGO EST: from a witnessed occurrence the existence of SOMETHING follows internally.
 occurrence-exists : (M : ThoughtModel) → Σ (Event M) (Thinking M)
@@ -47,5 +49,6 @@ bridge-delivers : (N : BearerModel) → ((e : BEvent N) → BThinking N e → Ow
 bridge-delivers N bridge = bridge (Bwitness N) (Bwitness-thinks N)
 
 -- And the bridge is NECESSARY.
-bridge-necessary : (M : ThoughtModel) → Σℓ BearerModel (λ N → Owned N ≡ (λ _ → ⊤)) ×ℓ Σℓ BearerModel (λ N → Owned N ≡ (λ _ → ⊥))
-bridge-necessary M = (extend M (λ _ → ⊤) , refl) , (extend M (λ _ → ⊥) , refl)
+bridge-necessary : (M : ThoughtModel) →
+  ((e : Event M) → Owned (extend M (λ _ → ⊤)) e) ×ℓ ((e : Event M) → ¬ Owned (extend M (λ _ → ⊥)) e)
+bridge-necessary M = (λ _ → tt) , (λ _ h → h)
