@@ -1,0 +1,7 @@
+<Phi|Phi> = 2
+B'0^2 = [[2, 0], [0, 2]]  B'1^2 = [[2, 0], [0, 2]]
+c'(x,y) = <Phi|A_x (x) B'_y|Phi> : {(0, 0): 2, (0, 1): 2, (1, 0): 2, (1, 1): -2}
+S' = 8 ; S = S'/(<Phi|Phi>*sqrt2) ; S^2 = 64 / 8 = 8.0
+marginals <A_x (x) I>: [0, 0]  <I (x) B'_y>: [0, 0]
+classical wins over 16 strategies: max 3 histogram {1: 8, 3: 8}
+quantum win probability (2+sqrt2)/4 = 0.8535533905932737  classical max 3/4 = 0.75

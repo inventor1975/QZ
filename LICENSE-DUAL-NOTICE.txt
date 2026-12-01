@@ -1,0 +1,8 @@
+QZ is dual-licensed, at your option, under EITHER of
+
+    Apache License, Version 2.0    see LICENSE-APACHE
+    MIT License                    see LICENSE-MIT
+
+Take whichever suits you; you need not comply with both. The same two terms
+as ZTL (https://github.com/inventor1975/ZTL), for the same reason: MIT is short
+and permissive; Apache 2.0 permits the same and adds an explicit patent grant.

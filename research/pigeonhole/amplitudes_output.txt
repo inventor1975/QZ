@@ -1,0 +1,13 @@
+total <phi|psi> = (-2-2j)  |.|^2 = 8.000000000000002
+pair 12 measured alone: same amp=0j, diff amp=(-2-2j)  -> P(same)=0.0
+pair 23 measured alone: same amp=0j, diff amp=(-2-2j)  -> P(same)=0.0
+pair 13 measured alone: same amp=0j, diff amp=(-2-2j)  -> P(same)=0.0
+all three pairs different (basis states): []
+joint 12=same,23=same: amp=(1+1j), |amp|^2=2.0000000000000004
+joint 12=same,23=diff: amp=(-1-1j), |amp|^2=2.0000000000000004
+joint 12=diff,23=same: amp=(-1-1j), |amp|^2=2.0000000000000004
+joint 12=diff,23=diff: amp=(-1-1j), |amp|^2=2.0000000000000004
+joint all ('s', 's', 's') amp (1+1j) 2.0000000000000004
+joint all ('s', 'd', 'd') amp (-1-1j) 2.0000000000000004
+joint all ('d', 's', 'd') amp (-1-1j) 2.0000000000000004
+joint all ('d', 'd', 's') amp (-1-1j) 2.0000000000000004

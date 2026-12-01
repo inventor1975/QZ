@@ -1,0 +1,51 @@
+-- ZTL.Cogito_Conservativity — no subject from thinking. Any thinking model extends with ANY ownership assignment, the
+-- witnessed occurrence intact: a model where the witnessed thinking is owned and one where NOTHING is owned
+-- (Lichtenberg: es denkt, nobody is home) — "ergo sum" is not entailed. "Sensus est, ergo EST" (the curator's
+-- emendation) IS a theorem: the witness itself delivers that something occurs. Add the bridge "all thinking has a
+-- bearer" and the sum follows by modus ponens; without it the ownerless world is a model.
+-- Twin of ../ZTL/lean/Cogito_Conservativity.lean.
+module ZTL.Cogito_Conservativity where
+
+open import Prelude.Base
+open import Prelude.Level using (Σℓ; _,_; _×ℓ_)
+
+record ThoughtModel : Set₁ where
+  field
+    Event : Set
+    Thinking : Event → Set
+    witness : Event
+    witness-thinks : Thinking witness
+open ThoughtModel public
+
+record BearerModel : Set₁ where
+  field
+    BEvent : Set
+    BThinking : BEvent → Set
+    Bwitness : BEvent
+    Bwitness-thinks : BThinking Bwitness
+    Owned : BEvent → Set
+open BearerModel public
+
+-- THE CONSTRUCTION: any thinking model extends with ANY ownership assignment.
+extend : (M : ThoughtModel) → (Event M → Set) → BearerModel
+extend M o = record { BEvent = Event M ; BThinking = Thinking M ; Bwitness = witness M ; Bwitness-thinks = witness-thinks M ; Owned = o }
+
+thinking-preserved : (M : ThoughtModel) (o : Event M → Set) (e : Event M) → BThinking (extend M o) e ↔ Thinking M e
+thinking-preserved M o e = mk↔ (λ h → h) (λ h → h)
+
+-- NO SUBJECT FROM THINKING.
+bearer-underdetermined : (M : ThoughtModel) →
+  Σℓ BearerModel (λ N → (BEvent N ≡ Event M) ×ℓ Σ (BEvent N) (Owned N)) ×ℓ Σℓ BearerModel (λ N → (BEvent N ≡ Event M) ×ℓ ¬ Σ (BEvent N) (Owned N))
+bearer-underdetermined M = (extend M (λ _ → ⊤) , refl , witness M , tt) , (extend M (λ _ → ⊥) , refl , λ p → Prelude.Base.snd p)
+
+-- SENSUS EST, ERGO EST: from a witnessed occurrence the existence of SOMETHING follows internally.
+occurrence-exists : (M : ThoughtModel) → Σ (Event M) (Thinking M)
+occurrence-exists M = witness M , witness-thinks M
+
+-- THE BRIDGE, AND ONLY THE BRIDGE.
+bridge-delivers : (N : BearerModel) → ((e : BEvent N) → BThinking N e → Owned N e) → Owned N (Bwitness N)
+bridge-delivers N bridge = bridge (Bwitness N) (Bwitness-thinks N)
+
+-- And the bridge is NECESSARY.
+bridge-necessary : (M : ThoughtModel) → Σℓ BearerModel (λ N → Owned N ≡ (λ _ → ⊤)) ×ℓ Σℓ BearerModel (λ N → Owned N ≡ (λ _ → ⊥))
+bridge-necessary M = (extend M (λ _ → ⊤) , refl) , (extend M (λ _ → ⊥) , refl)

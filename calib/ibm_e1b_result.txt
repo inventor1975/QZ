@@ -1,0 +1,19 @@
+backend ibm_fez job dc5ggtts2omc738go3n0  layout [22, 23, 24]  shots 20000  99% Hoeffding ±0.0115 (prob), ±0.0230 (exp)
+case                      exact  measured ok  readout-model ok  readout-corrected
+GHZ <XXX>                1.0000    0.9459 n          0.9762 n              0.9686
+GHZ <XYY>               -1.0000   -0.9396 n         -0.9757 n             -0.9631
+GHZ <YXY>               -1.0000   -0.9335 n         -0.9757 n             -0.9569
+GHZ <YYX>               -1.0000   -0.9306 n         -0.9757 n             -0.9535
+Hardy P(z1+,x2-)         0.0000    0.0149 n          0.0018 n              0.0132
+Hardy P(x1-,z2+)         0.0000    0.0118 n          0.0022 Y              0.0097
+Hardy P(z1-,z2-)         0.0000    0.0032 Y          0.0008 Y              0.0024
+Hardy P(x1-,x2-)         0.0833    0.0888 Y          0.0824 Y              0.0899
+CHSH win x=0,y=0         0.8536    0.8349 n          0.8477 n              0.8405
+CHSH win x=0,y=1         0.8536    0.8411 n          0.8477 Y              0.8467
+CHSH win x=1,y=0         0.8536    0.8386 n          0.8477 Y              0.8442
+CHSH win x=1,y=1         0.8536    0.8480 Y          0.8490 Y              0.8526
+exact agrees 3/12; readout-only model agrees 6/12
+Mermin M = 3.7496, 99% lower 3.6575 (union) vs stable bound 2 -> CERTIFIED
+CHSH mean win = 0.8406, 99% lower 0.8349 vs 0.75 -> CERTIFIED
+Hardy P(x1-,x2-) - sum of three zeros = 0.0888 - 0.0299 = 0.0590, joint 99% ±0.0230 -> CERTIFIED
+readout matrix diag 3q: [0.9953, 0.9912, 0.9911, 0.9866, 0.9888, 0.9861, 0.984, 0.9802]  2q: [0.9974, 0.994, 0.9926, 0.9866]

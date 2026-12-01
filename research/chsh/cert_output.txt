@@ -1,0 +1,3 @@
+S <= 3.0: certificate 1747 pieces (search 4s); KERNEL: True (1747,) (2s)
+S <= 2.9: certificate 7756 pieces (search 21s); KERNEL: True (7756,) (10s)
+S <= 2.85: certificate 52472 pieces (search 145s); KERNEL: True (52472,) (126s)

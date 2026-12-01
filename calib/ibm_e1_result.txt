@@ -1,0 +1,138 @@
+{
+ "backend": "ibm_fez job dc5gdt2nj2vs73dlfoog",
+ "rows": [
+  {
+   "case": "GHZ <XXX>",
+   "predicted": 1,
+   "measured": 0.8677,
+   "interval": [
+    0.8168,
+    0.9185
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "GHZ <XYY>",
+   "predicted": -1,
+   "measured": -0.8403,
+   "interval": [
+    -0.8912,
+    -0.7895
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "GHZ <YXY>",
+   "predicted": -1,
+   "measured": -0.8223,
+   "interval": [
+    -0.8731,
+    -0.7714
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "GHZ <YYX>",
+   "predicted": -1,
+   "measured": -0.8325,
+   "interval": [
+    -0.8834,
+    -0.7817
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "Hardy P(z1+,x2-)",
+   "predicted": 0,
+   "measured": 0.02,
+   "interval": [
+    -0.0054,
+    0.0455
+   ],
+   "agrees": true,
+   "shots": 4096
+  },
+  {
+   "case": "Hardy P(x1-,z2+)",
+   "predicted": 0,
+   "measured": 0.0259,
+   "interval": [
+    0.0004,
+    0.0513
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "Hardy P(z1-,z2-)",
+   "predicted": 0,
+   "measured": 0.0176,
+   "interval": [
+    -0.0079,
+    0.043
+   ],
+   "agrees": true,
+   "shots": 4096
+  },
+  {
+   "case": "Hardy P(x1-,x2-)",
+   "predicted": 0.083333,
+   "measured": 0.0977,
+   "interval": [
+    0.0722,
+    0.1231
+   ],
+   "agrees": true,
+   "shots": 4096
+  },
+  {
+   "case": "CHSH win x=0,y=0",
+   "predicted": 0.853553,
+   "measured": 0.8179,
+   "interval": [
+    0.7924,
+    0.8433
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "CHSH win x=0,y=1",
+   "predicted": 0.853553,
+   "measured": 0.812,
+   "interval": [
+    0.7866,
+    0.8374
+   ],
+   "agrees": false,
+   "shots": 4096
+  },
+  {
+   "case": "CHSH win x=1,y=0",
+   "predicted": 0.853553,
+   "measured": 0.8306,
+   "interval": [
+    0.8051,
+    0.856
+   ],
+   "agrees": true,
+   "shots": 4096
+  },
+  {
+   "case": "CHSH win x=1,y=1",
+   "predicted": 0.853553,
+   "measured": 0.8159,
+   "interval": [
+    0.7905,
+    0.8413
+   ],
+   "agrees": false,
+   "shots": 4096
+  }
+ ]
+}
+4 / 12 agree within the 99% Hoeffding interval (±0.0254, expectations ±0.0509)

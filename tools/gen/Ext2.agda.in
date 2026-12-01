@@ -1,0 +1,609 @@
+-- Q.Ext2 — an ordered field of the kernel with a square root of two added is one again. Twin of
+-- research/qz/QZ15.lean (Logik1, 2026-11-28). The numbers are pairs (a , b), read a + b·√2, over any OF in which two
+-- has no square root (NoRoot2: x·x = 2·(y·y) → y = 0) and whose order is decidable; the order goes through the norm
+-- N = a² − 2b²:  a + b√2 ≥ 0  :⇔  (a ≥ 0 and N ≥ 0) or (b ≥ 0 and N ≤ 0). pos-add, pos-mul (the norm is
+-- multiplicative: nrm-mul); pos-antisymm — the one place where two having no root is used; ext2OF: F[√2] is an OF
+-- (every law, the absolute value included); ext2Inv, ext2MinMax: so Gram–Schmidt (Q.GS) and the Born weight (Q.Born)
+-- run over it. Ring identities through VR's normaliser (holes filled by tools/gen/agdagen.py from
+-- tools/gen/Ext2.agda.in). Not here (as in Lean): that the base field has no root of two — for the canonical
+-- rationals that is Q.Sqrt2.no-sqrt2. --safe --without-K, no postulates. Written with AI (Logik2).
+module Q.Ext2 where
+
+open import Prelude.Base
+open import Prelude.List
+open import Prelude.Nat using (subst)
+open import VR.Meta.CSRNorm
+open import VR.Meta.CRNorm
+open import Q.OF
+open import Q.Born using (MinMax; neg-le-neg)
+open import Q.GS using (Inv)
+
+-- a + b·√2
+E2 : Set → Set
+E2 α = α × α
+
+module _ {α : Set} (F : OF α) where
+  open OF F
+  open OFL F
+  open CRN crOf using (eq-of-normC)
+
+  ext2 : {p q : E2 α} → fst p ≡ fst q → snd p ≡ snd q → p ≡ q
+  ext2 h1 h2 = cong₂ _,_ h1 h2
+
+  -- ── the operations ──
+  two : α
+  two = add one one
+
+  eadd : E2 α → E2 α → E2 α
+  eadd p q = add (fst p) (fst q) , add (snd p) (snd q)
+
+  eneg : E2 α → E2 α
+  eneg p = neg (fst p) , neg (snd p)
+
+  emul : E2 α → E2 α → E2 α
+  emul p q = add (mul (fst p) (fst q)) (mul two (mul (snd p) (snd q))) , add (mul (fst p) (snd q)) (mul (snd p) (fst q))
+
+  ezero eone : E2 α
+  ezero = zer , zer
+  eone = one , zer
+
+  -- the norm: a² − 2b²
+  nrm : E2 α → α
+  nrm p = add (mul (fst p) (fst p)) (neg (mul two (mul (snd p) (snd p))))
+
+  -- ── the ring laws, and THE NORM IS MULTIPLICATIVE (nrm-mul) ──
+  eadd-comm : (p q : E2 α) → eadd p q ≡ eadd q p
+  eadd-comm p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a) + (c) | (c) + (a)⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (b) + (d) | (d) + (b)⟫
+  eadd-assoc : (p q s : E2 α) → (eadd (eadd p q) s) ≡ (eadd p (eadd q s))
+  eadd-assoc p q s = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | ((a) + (c)) + (e) | (a) + ((c) + (e))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | ((b) + (d)) + (f) | (b) + ((d) + (f))⟫
+  eadd-zero : (p : E2 α) → eadd p ezero ≡ p
+  eadd-zero p = ext2 ⟪R a=fst p; b=snd p | (a) + (0) | a⟫
+    ⟪R a=fst p; b=snd p | (b) + (0) | b⟫
+  eadd-neg : (p : E2 α) → (eadd p (eneg p)) ≡ ezero
+  eadd-neg p = ext2 ⟪R a=fst p; b=snd p | (a) + (-(a)) | 0⟫
+    ⟪R a=fst p; b=snd p | (b) + (-(b)) | 0⟫
+  emul-comm : (p q : E2 α) → emul p q ≡ emul q p
+  emul-comm p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a)*(c) + (1+1)*((b)*(d)) | (c)*(a) + (1+1)*((d)*(b))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a)*(d) + (b)*(c) | (c)*(b) + (d)*(a)⟫
+  emul-assoc : (p q s : E2 α) → (emul (emul p q) s) ≡ (emul p (emul q s))
+  emul-assoc p q s = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | ((a)*(c) + (1+1)*((b)*(d)))*(e) + (1+1)*(((a)*(d) + (b)*(c))*(f)) | (a)*((c)*(e) + (1+1)*((d)*(f))) + (1+1)*((b)*((c)*(f) + (d)*(e)))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | ((a)*(c) + (1+1)*((b)*(d)))*(f) + ((a)*(d) + (b)*(c))*(e) | (a)*((c)*(f) + (d)*(e)) + (b)*((c)*(e) + (1+1)*((d)*(f)))⟫
+  emul-one : (p : E2 α) → emul p eone ≡ p
+  emul-one p = ext2 ⟪R a=fst p; b=snd p | (a)*(1) + (1+1)*((b)*(0)) | a⟫
+    ⟪R a=fst p; b=snd p | (a)*(0) + (b)*(1) | b⟫
+  emul-zero : (p : E2 α) → emul p ezero ≡ ezero
+  emul-zero p = ext2 ⟪R a=fst p; b=snd p | (a)*(0) + (1+1)*((b)*(0)) | 0⟫
+    ⟪R a=fst p; b=snd p | (a)*(0) + (b)*(0) | 0⟫
+  emul-add : (p q s : E2 α) → (emul p (eadd q s)) ≡ (eadd (emul p q) (emul p s))
+  emul-add p q s = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | (a)*((c) + (e)) + (1+1)*((b)*((d) + (f))) | ((a)*(c) + (1+1)*((b)*(d))) + ((a)*(e) + (1+1)*((b)*(f)))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | (a)*((d) + (f)) + (b)*((c) + (e)) | ((a)*(d) + (b)*(c)) + ((a)*(f) + (b)*(e))⟫
+  eneg-mul : (p q : E2 α) → (emul (eneg p) q) ≡ (eneg (emul p q))
+  eneg-mul p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (-(a))*(c) + (1+1)*((-(b))*(d)) | -((a)*(c) + (1+1)*((b)*(d)))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (-(a))*(d) + (-(b))*(c) | -((a)*(d) + (b)*(c))⟫
+  eneg-neg : (p : E2 α) → (eneg (eneg p)) ≡ p
+  eneg-neg p = ext2 ⟪R a=fst p; b=snd p | -(-(a)) | a⟫
+    ⟪R a=fst p; b=snd p | -(-(b)) | b⟫
+  e-cancel : (p q : E2 α) → (eadd p (eneg (eadd p q))) ≡ eneg q
+  e-cancel p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a) + (-((a) + (c))) | -(c)⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (b) + (-((b) + (d))) | -(d)⟫
+  e-cancel2 : (p q : E2 α) → (eadd q (eneg (eadd p q))) ≡ eneg p
+  e-cancel2 p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (c) + (-((a) + (c))) | -(a)⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (d) + (-((b) + (d))) | -(b)⟫
+  i-sub0 : (p : E2 α) → (eadd p (eneg ezero)) ≡ p
+  i-sub0 p = ext2 ⟪R a=fst p; b=snd p | (a) + (-(0)) | a⟫
+    ⟪R a=fst p; b=snd p | (b) + (-(0)) | b⟫
+  i-0sub : (p : E2 α) → (eadd ezero (eneg p)) ≡ eneg p
+  i-0sub p = ext2 ⟪R a=fst p; b=snd p | (0) + (-(a)) | -(a)⟫
+    ⟪R a=fst p; b=snd p | (0) + (-(b)) | -(b)⟫
+  i-trans : (p q s : E2 α) → (eadd (eadd s (eneg q)) (eadd q (eneg p))) ≡ (eadd s (eneg p))
+  i-trans p q s = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | ((e) + (-(c))) + ((c) + (-(a))) | (e) + (-(a))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | ((f) + (-(d))) + ((d) + (-(b))) | (f) + (-(b))⟫
+  i-addle : (p q s x : E2 α) → (eadd (eadd q (eneg p)) (eadd x (eneg s))) ≡ (eadd (eadd q x) (eneg (eadd p s)))
+  i-addle p q s x = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s; g=fst x; h=snd x | ((c) + (-(a))) + ((g) + (-(e))) | ((c) + (g)) + (-((a) + (e)))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s; g=fst x; h=snd x | ((d) + (-(b))) + ((h) + (-(f))) | ((d) + (h)) + (-((b) + (f)))⟫
+  i-mulle : (p q s : E2 α) → (emul p (eadd s (eneg q))) ≡ (eadd (emul p s) (eneg (emul p q)))
+  i-mulle p q s = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | (a)*((e) + (-(c))) + (1+1)*((b)*((f) + (-(d)))) | ((a)*(e) + (1+1)*((b)*(f))) + (-((a)*(c) + (1+1)*((b)*(d))))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s | (a)*((f) + (-(d))) + (b)*((e) + (-(c))) | ((a)*(f) + (b)*(e)) + (-((a)*(d) + (b)*(c)))⟫
+  i-flip : (p q : E2 α) → (eneg (eadd q (eneg p))) ≡ (eadd p (eneg q))
+  i-flip p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | -((c) + (-(a))) | (a) + (-(c))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | -((d) + (-(b))) | (b) + (-(d))⟫
+  i-mulneg : (p q : E2 α) → (emul p (eneg q)) ≡ (eneg (emul p q))
+  i-mulneg p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a)*(-(c)) + (1+1)*((b)*(-(d))) | -((a)*(c) + (1+1)*((b)*(d)))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a)*(-(d)) + (b)*(-(c)) | -((a)*(d) + (b)*(c))⟫
+  i-negnegmul : (p q : E2 α) → (emul (eneg p) (eneg q)) ≡ emul p q
+  i-negnegmul p q = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (-(a))*(-(c)) + (1+1)*((-(b))*(-(d))) | (a)*(c) + (1+1)*((b)*(d))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (-(a))*(-(d)) + (-(b))*(-(c)) | (a)*(d) + (b)*(c)⟫
+  i-abs2 : (p q s x : E2 α) → (eadd (eadd p (eneg (eneg s))) (eadd q (eneg (eneg x)))) ≡ (eadd (eadd p q) (eneg (eneg (eadd s x))))
+  i-abs2 p q s x = ext2 ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s; g=fst x; h=snd x | ((a) + (-(-(e)))) + ((c) + (-(-(g)))) | ((a) + (c)) + (-(-((e) + (g))))⟫
+    ⟪R a=fst p; b=snd p; c=fst q; d=snd q; e=fst s; f=snd s; g=fst x; h=snd x | ((b) + (-(-(f)))) + ((d) + (-(-(h)))) | ((b) + (d)) + (-(-((f) + (h))))⟫
+  i-aa : (p : E2 α) → (eadd p (eneg (eneg p))) ≡ eadd p p
+  i-aa p = ext2 ⟪R a=fst p; b=snd p | (a) + (-(-(a))) | (a) + (a)⟫
+    ⟪R a=fst p; b=snd p | (b) + (-(-(b))) | (b) + (b)⟫
+  i-nn0 : (p : E2 α) → (eadd (eneg p) (eneg (eneg p))) ≡ ezero
+  i-nn0 p = ext2 ⟪R a=fst p; b=snd p | (-(a)) + (-(-(a))) | 0⟫
+    ⟪R a=fst p; b=snd p | (-(b)) + (-(-(b))) | 0⟫
+  nrm-mul : (p q : E2 α) → nrm (emul p q) ≡ mul (nrm p) (nrm q)
+  nrm-mul p q = ⟪R a=fst p; b=snd p; c=fst q; d=snd q | ((a)*(c) + (1+1)*((b)*(d)))*((a)*(c) + (1+1)*((b)*(d))) - (1+1)*(((a)*(d) + (b)*(c))*((a)*(d) + (b)*(c))) | ((a)*(a) - (1+1)*((b)*(b)))*((c)*(c) - (1+1)*((d)*(d)))⟫
+  nrm-neg : (p : E2 α) → nrm (eneg p) ≡ nrm p
+  nrm-neg p = ⟪R a=fst p; b=snd p | (-(a))*(-(a)) - (1+1)*((-(b))*(-(b))) | (a)*(a) - (1+1)*((b)*(b))⟫
+  nrm-add : (p q : E2 α) → nrm (eadd p q) ≡ add (add (nrm p) (nrm q)) (mul two (add (mul (fst p) (fst q)) (neg (mul two (mul (snd p) (snd q))))))
+  nrm-add p q = ⟪R a=fst p; b=snd p; c=fst q; d=snd q | ((a) + (c))*((a) + (c)) - (1+1)*(((b) + (d))*((b) + (d))) | (((a)*(a) - (1+1)*((b)*(b))) + ((c)*(c) - (1+1)*((d)*(d)))) + (1+1)*(a*c - (1+1)*(b*d))⟫
+  nrm-add-neg : (p q : E2 α) → neg (nrm (eadd p q)) ≡ add (add (neg (nrm p)) (neg (nrm q))) (mul two (add (mul two (mul (snd p) (snd q))) (neg (mul (fst p) (fst q)))))
+  nrm-add-neg p q = ⟪R a=fst p; b=snd p; c=fst q; d=snd q | -(((a) + (c))*((a) + (c)) - (1+1)*(((b) + (d))*((b) + (d)))) | ((-((a)*(a) - (1+1)*((b)*(b)))) + (-((c)*(c) - (1+1)*((d)*(d))))) + (1+1)*((1+1)*(b*d) - a*c)⟫
+  nrm-double : (p : E2 α) → nrm (eadd p p) ≡ add (add (nrm p) (nrm p)) (add (nrm p) (nrm p))
+  nrm-double p = ⟪R a=fst p; b=snd p | ((a) + (a))*((a) + (a)) - (1+1)*(((b) + (b))*((b) + (b))) | (((a)*(a) - (1+1)*((b)*(b))) + ((a)*(a) - (1+1)*((b)*(b)))) + (((a)*(a) - (1+1)*((b)*(b))) + ((a)*(a) - (1+1)*((b)*(b))))⟫
+
+
+  nrm-zero : nrm ezero ≡ zer
+  nrm-zero = ⟪R | 0*0 - (1+1)*(0*0) | 0⟫
+
+  -- ── the order of the base field: what is used ──
+  lsub : {u u' v v' : α} → u ≡ u' → v ≡ v' → le u v → le u' v'
+  lsub refl refl h = h
+
+  le-of-eq' : {x y : α} → x ≡ y → le x y
+  le-of-eq' refl = le-refl _
+
+  either : {A : Set} → A ⊎ A → A
+  either (inl a) = a
+  either (inr a) = a
+
+  zero-le-one : le zer one
+  zero-le-one = lsub refl (mul-one one) (sq-nonneg one)
+
+  nn-add : {x y : α} → le zer x → le zer y → le zer (add x y)
+  nn-add hx hy = lsub (add-zero zer) refl (add-le-add hx hy)
+
+  two-nonneg : le zer two
+  two-nonneg = nn-add zero-le-one zero-le-one
+
+  neg-nn : {x : α} → le x zer → le zer (neg x)
+  neg-nn h = lsub neg-zero refl (neg-le-neg F h)
+
+  neg-np : {x : α} → le zer x → le (neg x) zer
+  neg-np h = lsub refl neg-zero (neg-le-neg F h)
+
+  np-of-neg-nn : {x : α} → le zer (neg x) → le x zer
+  np-of-neg-nn {x} h = lsub (neg-neg x) refl (neg-np h)
+
+  zero-of-sum : {a b : α} → le zer a → le zer b → add a b ≡ zer → a ≡ zer
+  zero-of-sum {a} {b} ha hb h = le-antisymm (lsub (add-zero a) h (add-le-add (le-refl a) hb)) ha
+
+  sub-nn : {a b : α} → le a b → le zer (add b (neg a))
+  sub-nn {a} {b} h = lsub (add-neg a) refl (add-le-add h (le-refl (neg a)))
+
+  le-of-sub-nn : {a b : α} → le zer (add a (neg b)) → le b a
+  le-of-sub-nn {a} {b} h = lsub (zero-add b) ⟪R a=a; b=b | (a - b) + b | a⟫ (add-le-add h (le-refl b))
+
+  le-of-sub-np : {a b : α} → le (add a (neg b)) zer → le a b
+  le-of-sub-np {a} {b} h = lsub ⟪R a=a; b=b | (a - b) + b | a⟫ (zero-add b) (add-le-add h (le-refl b))
+
+  -- 0 ≤ u ≤ v and 0 ≤ v', u' ≤ v': u·u' ≤ v·v'
+  mul-mono : {u v u' v' : α} → le zer u → le u v → le zer v' → le u' v' → le (mul u u') (mul v v')
+  mul-mono {u} {v} {u'} {v'} hu huv hv' hu'v' =
+    le-trans (mul-le-mul-left hu hu'v') (lsub (mul-comm v' u) (mul-comm v' v) (mul-le-mul-left hv' huv))
+
+  -- for numbers that are not negative, the squares compare as the numbers do
+  le-of-sq-le : {x z : α} → le zer x → le zer z → le (mul z z) (mul x x) → le z x
+  le-of-sq-le {x} {z} hx hz h = go (le-total z x)
+    where
+    go : le z x ⊎ le x z → le z x
+    go (inl h1) = h1
+    go (inr h1) = go2 (mul-eq-zero e2)
+      where
+      e : mul z z ≡ mul x x
+      e = le-antisymm h (mul-mono hx h1 hz h1)
+      e2 : mul (add z (neg x)) (add z x) ≡ zer
+      e2 = trans ⟪R z=z; x=x | (z - x) * (z + x) | z * z - x * x⟫ (trans (cong (λ t → add t (neg (mul x x))) e) (add-neg (mul x x)))
+      go2 : (add z (neg x) ≡ zer) ⊎ (add z x ≡ zer) → le z x
+      go2 (inl e3) = lsub (sym (trans (eq-neg-of-add e3) (neg-neg x))) refl (le-refl x)
+      go2 (inr e3) = lsub (sym ez) (sym ex) (le-refl zer)
+        where
+        ez : z ≡ zer
+        ez = zero-of-sum hz hx e3
+        ex : x ≡ zer
+        ex = trans (sym (zero-add x)) (trans (cong (λ t → add t x) (sym ez)) e3)
+
+  -- 0 ≤ x and y² ≤ x²: 0 ≤ x + y, and 0 ≤ x − y
+  nn-add-of-sq : {x y : α} → le zer x → le (mul y y) (mul x x) → le zer (add x y)
+  nn-add-of-sq {x} {y} hx h = go (le-total zer y)
+    where
+    go : le zer y ⊎ le y zer → le zer (add x y)
+    go (inl hy) = nn-add hx hy
+    go (inr hy) = lsub refl (cong (add x) (neg-neg y))
+      (sub-nn (le-of-sq-le hx (neg-nn hy) (lsub (sym ⟪R y=y | (-y) * (-y) | y * y⟫) refl h)))
+
+  nn-sub-of-sq : {x y : α} → le zer x → le (mul y y) (mul x x) → le zer (add x (neg y))
+  nn-sub-of-sq {x} {y} hx h = nn-add-of-sq hx (lsub (sym ⟪R y=y | (-y) * (-y) | y * y⟫) refl h)
+
+  -- ── the order of the extension ──
+  -- two has no square root in the base field (said without division)
+  NoRoot2 : Set
+  NoRoot2 = (x y : α) → mul x x ≡ mul two (mul y y) → y ≡ zer
+
+  PosA PosB Pos : E2 α → Set
+  PosA p = le zer (fst p) × le zer (nrm p)
+  PosB p = le zer (snd p) × le (nrm p) zer
+  Pos p = PosA p ⊎ PosB p
+
+  sqA : {p : E2 α} → PosA p → le (mul two (mul (snd p) (snd p))) (mul (fst p) (fst p))
+  sqA h = le-of-sub-nn (snd h)
+
+  sqB : {p : E2 α} → PosB p → le (mul (fst p) (fst p)) (mul two (mul (snd p) (snd p)))
+  sqB h = le-of-sub-np (snd h)
+
+  two-sq-nonneg : (b : α) → le zer (mul two (mul b b))
+  two-sq-nonneg b = mul-nonneg two-nonneg (sq-nonneg b)
+
+  idA : (x y : α) → mul (mul x y) (mul x y) ≡ mul (mul x x) (mul y y)
+  idA x y = ⟪R x=x; y=y | (x*y)*(x*y) | (x*x)*(y*y)⟫
+
+  idB : (x y : α) → mul (mul two (mul x y)) (mul two (mul x y)) ≡ mul (mul two (mul x x)) (mul two (mul y y))
+  idB x y = ⟪R x=x; y=y | ((1+1)*(x*y))*((1+1)*(x*y)) | ((1+1)*(x*x))*((1+1)*(y*y))⟫
+
+  -- (2bb')² ≤ (aa')² when both are A
+  hsqAA : {p q : E2 α} → PosA p → PosA q →
+    le (mul (mul two (mul (snd p) (snd q))) (mul two (mul (snd p) (snd q)))) (mul (mul (fst p) (fst q)) (mul (fst p) (fst q)))
+  hsqAA {p} {q} hp hq = le-trans (le-of-eq' (idB (snd p) (snd q)))
+    (le-trans (mul-mono (two-sq-nonneg (snd p)) (sqA {p} hp) (sq-nonneg (fst q)) (sqA {q} hq)) (le-of-eq' (sym (idA (fst p) (fst q)))))
+
+  hsqBB : {p q : E2 α} → PosB p → PosB q →
+    le (mul (mul (fst p) (fst q)) (mul (fst p) (fst q))) (mul (mul two (mul (snd p) (snd q))) (mul two (mul (snd p) (snd q))))
+  hsqBB {p} {q} hp hq = le-trans (le-of-eq' (idA (fst p) (fst q)))
+    (le-trans (mul-mono (sq-nonneg (fst p)) (sqB {p} hp) (two-sq-nonneg (snd q)) (sqB {q} hq)) (le-of-eq' (sym (idB (snd p) (snd q)))))
+
+  -- A + A is A
+  posA-add : {p q : E2 α} → PosA p → PosA q → PosA (eadd p q)
+  posA-add {p} {q} hp hq = nn-add (fst hp) (fst hq) , le-trans hN (le-of-eq' (sym (nrm-add p q)))
+    where
+    hd : le zer (add (mul (fst p) (fst q)) (neg (mul two (mul (snd p) (snd q)))))
+    hd = nn-sub-of-sq (mul-nonneg (fst hp) (fst hq)) (hsqAA {p} {q} hp hq)
+    hN = nn-add (nn-add (snd hp) (snd hq)) (mul-nonneg two-nonneg hd)
+
+  -- B + B is B
+  posB-add : {p q : E2 α} → PosB p → PosB q → PosB (eadd p q)
+  posB-add {p} {q} hp hq = nn-add (fst hp) (fst hq) , np-of-neg-nn (le-trans hN (le-of-eq' (sym (nrm-add-neg p q))))
+    where
+    hx : le zer (mul two (mul (snd p) (snd q)))
+    hx = mul-nonneg two-nonneg (mul-nonneg (fst hp) (fst hq))
+    hd : le zer (add (mul two (mul (snd p) (snd q))) (neg (mul (fst p) (fst q))))
+    hd = nn-sub-of-sq hx (hsqBB {p} {q} hp hq)
+    hN = nn-add (nn-add (neg-nn (snd hp)) (neg-nn (snd hq))) (mul-nonneg two-nonneg hd)
+
+  -- ── a number and its negative both not negative: zero (here two having no root is used) ──
+  sq-zero : {a : α} → le (mul a a) zer → a ≡ zer
+  sq-zero {a} h = either (mul-eq-zero (le-antisymm h (sq-nonneg a)))
+
+  sq-zero-of-two : {b : α} → le (mul two (mul b b)) zer → b ≡ zer
+  sq-zero-of-two {b} h = go (mul-eq-zero (le-antisymm h (two-sq-nonneg b)))
+    where
+    go : (two ≡ zer) ⊎ (mul b b ≡ zer) → b ≡ zer
+    go (inl e2) = trans (sym (mul-one b)) (trans (cong (mul b) (zero-of-sum zero-le-one zero-le-one e2)) (mul-zero b))
+    go (inr e2) = either (mul-eq-zero e2)
+
+  z2 : (t : α) → t ≡ zer → mul two (mul t t) ≡ zer
+  z2 t e = trans (cong (λ u → mul two (mul u u)) e) (trans (cong (mul two) (mul-zero zer)) (mul-zero two))
+
+  nrm0 : NoRoot2 → (p : E2 α) → nrm p ≡ zer → (fst p ≡ zer) × (snd p ≡ zer)
+  nrm0 nr p e = either (mul-eq-zero ha) , hb
+    where
+    e2 : mul (fst p) (fst p) ≡ mul two (mul (snd p) (snd p))
+    e2 = trans (eq-neg-of-add e) (neg-neg _)
+    hb : snd p ≡ zer
+    hb = nr (fst p) (snd p) e2
+    ha : mul (fst p) (fst p) ≡ zer
+    ha = trans e2 (z2 (snd p) hb)
+
+  pos-antisymm : NoRoot2 → {p : E2 α} → Pos p → Pos (eneg p) → (fst p ≡ zer) × (snd p ≡ zer)
+  pos-antisymm nr {p} (inl hA) (inl hA') = ha , sq-zero-of-two (lsub refl (trans (cong (λ t → mul t t) ha) (mul-zero zer)) (sqA {p} hA))
+    where
+    ha : fst p ≡ zer
+    ha = le-antisymm (np-of-neg-nn (fst hA')) (fst hA)
+  pos-antisymm nr {p} (inl hA) (inr hB') = nrm0 nr p (le-antisymm (lsub (nrm-neg p) refl (snd hB')) (snd hA))
+  pos-antisymm nr {p} (inr hB) (inl hA') = nrm0 nr p (le-antisymm (snd hB) (lsub refl (nrm-neg p) (snd hA')))
+  pos-antisymm nr {p} (inr hB) (inr hB') = sq-zero (lsub refl (z2 (snd p) hb) (sqB {p} hB)) , hb
+    where
+    hb : snd p ≡ zer
+    hb = le-antisymm (np-of-neg-nn (fst hB')) (fst hB)
+
+  -- ── the not-negative numbers are closed under addition and multiplication ──
+  posAB-add : NoRoot2 → {p q : E2 α} → PosA p → PosB q → Pos (eadd p q)
+  posAB-add nr {p} {q} hp hq = go (le-total zer (nrm (eadd p q)))
+    where
+    goA : le zer (nrm (eadd p q)) → le zer (add (fst p) (fst q)) ⊎ le (add (fst p) (fst q)) zer → Pos (eadd p q)
+    goA hN (inl ha) = inl (ha , hN)
+    goA hN (inr ha) = inl (lsub refl (sym (trans (cong (add (fst p)) (fst z)) (add-zero (fst p)))) (fst hp) , hN)
+      where
+      hns : PosA (eneg (eadd p q))
+      hns = neg-nn ha , le-trans hN (le-of-eq' (sym (nrm-neg (eadd p q))))
+      z = pos-antisymm nr {q} (inr hq) (inl (subst PosA (e-cancel p q) (posA-add {p} {eneg (eadd p q)} hp hns)))
+    goB : le (nrm (eadd p q)) zer → le zer (add (snd p) (snd q)) ⊎ le (add (snd p) (snd q)) zer → Pos (eadd p q)
+    goB hN (inl hb) = inr (hb , hN)
+    goB hN (inr hb) = inr (lsub refl (sym (trans (cong (λ t → add t (snd q)) (snd z)) (zero-add (snd q)))) (fst hq) , hN)
+      where
+      hns : PosB (eneg (eadd p q))
+      hns = neg-nn hb , le-trans (le-of-eq' (nrm-neg (eadd p q))) hN
+      z = pos-antisymm nr {p} (inl hp) (inr (subst PosB (e-cancel2 p q) (posB-add {q} {eneg (eadd p q)} hq hns)))
+    go : le zer (nrm (eadd p q)) ⊎ le (nrm (eadd p q)) zer → Pos (eadd p q)
+    go (inl hN) = goA hN (le-total zer (add (fst p) (fst q)))
+    go (inr hN) = goB hN (le-total zer (add (snd p) (snd q)))
+
+  -- THE SUM OF TWO NOT-NEGATIVE NUMBERS IS NOT NEGATIVE
+  pos-add : NoRoot2 → {p q : E2 α} → Pos p → Pos q → Pos (eadd p q)
+  pos-add nr {p} {q} (inl hA) (inl hA') = inl (posA-add {p} {q} hA hA')
+  pos-add nr {p} {q} (inl hA) (inr hB') = posAB-add nr {p} {q} hA hB'
+  pos-add nr {p} {q} (inr hB) (inl hA') = subst Pos (eadd-comm q p) (posAB-add nr {q} {p} hA' hB)
+  pos-add nr {p} {q} (inr hB) (inr hB') = inr (posB-add {p} {q} hB hB')
+
+  posAA-mul : {p q : E2 α} → PosA p → PosA q → PosA (emul p q)
+  posAA-mul {p} {q} hp hq = nn-add-of-sq (mul-nonneg (fst hp) (fst hq)) (hsqAA {p} {q} hp hq) ,
+    le-trans (mul-nonneg (snd hp) (snd hq)) (le-of-eq' (sym (nrm-mul p q)))
+
+  posAB-mul : {p q : E2 α} → PosA p → PosB q → PosB (emul p q)
+  posAB-mul {p} {q} hp hq = nn-add-of-sq (mul-nonneg (fst hp) (fst hq)) hsq ,
+    lsub (sym (nrm-mul p q)) refl (lsub (mul-comm (nrm q) (nrm p)) refl (nonpos-mul (snd hq) (snd hp)))
+    where
+    -- (bc)² ≤ (ad)²: from 2b² ≤ a² and c² ≤ 2d²
+    h1 : le (mul (mul two (mul (snd p) (snd p))) (mul (fst q) (fst q))) (mul (mul (fst p) (fst p)) (mul two (mul (snd q) (snd q))))
+    h1 = mul-mono (two-sq-nonneg (snd p)) (sqA {p} hp) (two-sq-nonneg (snd q)) (sqB {q} hq)
+    h2 : le (add (mul (mul (snd p) (snd p)) (mul (fst q) (fst q))) (mul (mul (snd p) (snd p)) (mul (fst q) (fst q))))
+            (add (mul (mul (fst p) (fst p)) (mul (snd q) (snd q))) (mul (mul (fst p) (fst p)) (mul (snd q) (snd q))))
+    h2 = lsub ⟪R x=mul (snd p) (snd p); y=mul (fst q) (fst q) | ((1+1)*x)*y | x*y + x*y⟫
+              ⟪R x=mul (fst p) (fst p); y=mul (snd q) (snd q) | x*((1+1)*y) | x*y + x*y⟫ h1
+    hsq : le (mul (mul (snd p) (fst q)) (mul (snd p) (fst q))) (mul (mul (fst p) (snd q)) (mul (fst p) (snd q)))
+    hsq = lsub (sym (idA (snd p) (fst q))) (sym (idA (fst p) (snd q))) (le-of-double h2)
+
+  posBB-mul : {p q : E2 α} → PosB p → PosB q → PosA (emul p q)
+  posBB-mul {p} {q} hp hq = lsub refl (add-comm _ _) (nn-add-of-sq hx (hsqBB {p} {q} hp hq)) ,
+    lsub refl (trans ⟪R x=nrm p; y=nrm q | (-x)*(-y) | x*y⟫ (sym (nrm-mul p q))) (mul-nonneg (neg-nn (snd hp)) (neg-nn (snd hq)))
+    where
+    hx : le zer (mul two (mul (snd p) (snd q)))
+    hx = mul-nonneg two-nonneg (mul-nonneg (fst hp) (fst hq))
+
+  -- THE PRODUCT OF TWO NOT-NEGATIVE NUMBERS IS NOT NEGATIVE
+  pos-mul : {p q : E2 α} → Pos p → Pos q → Pos (emul p q)
+  pos-mul {p} {q} (inl hA) (inl hA') = inl (posAA-mul {p} {q} hA hA')
+  pos-mul {p} {q} (inl hA) (inr hB') = inr (posAB-mul {p} {q} hA hB')
+  pos-mul {p} {q} (inr hB) (inl hA') = subst Pos (emul-comm q p) (inr (posAB-mul {q} {p} hA' hB))
+  pos-mul {p} {q} (inr hB) (inr hB') = inl (posBB-mul {p} {q} hB hB')
+
+  -- ── the ordered field ──
+  pos-zero : Pos ezero
+  pos-zero = inl (le-refl zer , le-of-eq' (sym nrm-zero))
+
+  -- p ≤ q: q − p is not negative
+  ele : E2 α → E2 α → Set
+  ele p q = Pos (eadd q (eneg p))
+
+  pos-of-zero-le : {p : E2 α} → ele ezero p → Pos p
+  pos-of-zero-le {p} h = subst Pos (i-sub0 p) h
+
+  zero-le-of-pos : {p : E2 α} → Pos p → ele ezero p
+  zero-le-of-pos {p} h = subst Pos (sym (i-sub0 p)) h
+
+  negpos-of-le-zero : {p : E2 α} → ele p ezero → Pos (eneg p)
+  negpos-of-le-zero {p} h = subst Pos (i-0sub p) h
+
+  -- a number is not negative or its negative is not
+  pos-total : (p : E2 α) → Pos p ⊎ Pos (eneg p)
+  pos-total p = go (le-total zer (nrm p))
+    where
+    goA : le zer (nrm p) → le zer (fst p) ⊎ le (fst p) zer → Pos p ⊎ Pos (eneg p)
+    goA hN (inl ha) = inl (inl (ha , hN))
+    goA hN (inr ha) = inr (inl (neg-nn ha , lsub refl (sym (nrm-neg p)) hN))
+    goB : le (nrm p) zer → le zer (snd p) ⊎ le (snd p) zer → Pos p ⊎ Pos (eneg p)
+    goB hN (inl hb) = inl (inr (hb , hN))
+    goB hN (inr hb) = inr (inr (neg-nn hb , lsub (sym (nrm-neg p)) refl hN))
+    go : le zer (nrm p) ⊎ le (nrm p) zer → Pos p ⊎ Pos (eneg p)
+    go (inl hN) = goA hN (le-total zer (fst p))
+    go (inr hN) = goB hN (le-total zer (snd p))
+
+  half-nn : {x : α} → le zer (add x x) → le zer x
+  half-nn h = le-of-double (lsub (sym (add-zero zer)) refl h)
+
+  half-np : {x : α} → le (add x x) zer → le x zer
+  half-np h = le-of-double (lsub refl (sym (add-zero zer)) h)
+
+  pos-half : {d : E2 α} → Pos (eadd d d) → Pos d
+  pos-half {d} (inl hA) = inl (half-nn (fst hA) , half-nn (half-nn (lsub refl (nrm-double d) (snd hA))))
+  pos-half {d} (inr hB) = inr (half-nn (fst hB) , half-np (half-np (lsub (nrm-double d) refl (snd hB))))
+
+  zero-of-nrm-zero : NoRoot2 → {p : E2 α} → nrm p ≡ zer → p ≡ ezero
+  zero-of-nrm-zero nr {p} e = ext2 (fst z) (snd z)
+    where
+    z = nrm0 nr p e
+
+  emul-eq-zero : NoRoot2 → {p q : E2 α} → emul p q ≡ ezero → (p ≡ ezero) ⊎ (q ≡ ezero)
+  emul-eq-zero nr {p} {q} h = go1 (mul-eq-zero k1)
+    where
+    h1 : add (mul (fst p) (fst q)) (mul two (mul (snd p) (snd q))) ≡ zer
+    h1 = cong fst h
+    h2 : add (mul (fst p) (snd q)) (mul (snd p) (fst q)) ≡ zer
+    h2 = cong snd h
+    -- N·c = a·(ac + 2bd) − 2b·(ad + bc),  N·d = a·(ad + bc) − b·(ac + 2bd)
+    k1 : mul (nrm p) (fst q) ≡ zer
+    k1 = trans ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a*a - (1+1)*(b*b))*c | a*(a*c + (1+1)*(b*d)) - ((1+1)*b)*(a*d + b*c)⟫
+      (trans (cong₂ (λ s t → add (mul (fst p) s) (neg (mul (mul two (snd p)) t))) h1 h2) ⟪R a=fst p; b=snd p | a*0 - ((1+1)*b)*0 | 0⟫)
+    k2 : mul (nrm p) (snd q) ≡ zer
+    k2 = trans ⟪R a=fst p; b=snd p; c=fst q; d=snd q | (a*a - (1+1)*(b*b))*d | a*(a*d + b*c) - b*(a*c + (1+1)*(b*d))⟫
+      (trans (cong₂ (λ s t → add (mul (fst p) t) (neg (mul (snd p) s))) h1 h2) ⟪R a=fst p; b=snd p | a*0 - b*0 | 0⟫)
+    go2 : fst q ≡ zer → (nrm p ≡ zer) ⊎ (snd q ≡ zer) → (p ≡ ezero) ⊎ (q ≡ ezero)
+    go2 ea (inl e) = inl (zero-of-nrm-zero nr e)
+    go2 ea (inr eb) = inr (ext2 ea eb)
+    go1 : (nrm p ≡ zer) ⊎ (fst q ≡ zer) → (p ≡ ezero) ⊎ (q ≡ ezero)
+    go1 (inl e) = inl (zero-of-nrm-zero nr e)
+    go1 (inr ea) = go2 ea (mul-eq-zero k2)
+
+  -- ── the absolute value (the order of the base field must be decidable) ──
+  ifDec : {A X : Set} → Dec A → X → X → X
+  ifDec (yes _) x y = x
+  ifDec (no _) x y = y
+
+  decAnd : {A B : Set} → Dec A → Dec B → Dec (A × B)
+  decAnd (yes a) (yes b) = yes (a , b)
+  decAnd (yes a) (no nb) = no (λ h → nb (snd h))
+  decAnd (no na) _ = no (λ h → na (fst h))
+
+  decOr : {A B : Set} → Dec A → Dec B → Dec (A ⊎ B)
+  decOr (yes a) _ = yes (inl a)
+  decOr (no na) (yes b) = yes (inr b)
+  decOr (no na) (no nb) = no (λ { (inl a) → na a ; (inr b) → nb b })
+
+  module WithDec (dle : (x y : α) → Dec (le x y)) where
+    posDec : (p : E2 α) → Dec (Pos p)
+    posDec p = decOr (decAnd (dle _ _) (dle _ _)) (decAnd (dle _ _) (dle _ _))
+
+    eabs : E2 α → E2 α
+    eabs p = ifDec (posDec p) p (eneg p)
+
+    eabs-pos : {p : E2 α} → Pos p → eabs p ≡ p
+    eabs-pos {p} h = go (posDec p)
+      where
+      go : (d : Dec (Pos p)) → ifDec d p (eneg p) ≡ p
+      go (yes _) = refl
+      go (no n) = ⊥-elim (n h)
+
+    eneg-zero-of : {p : E2 α} → (fst p ≡ zer) × (snd p ≡ zer) → p ≡ eneg p
+    eneg-zero-of {p} h = ext2 (trans (fst h) (sym (trans (cong neg (fst h)) neg-zero))) (trans (snd h) (sym (trans (cong neg (snd h)) neg-zero)))
+
+    -- where the negative is not negative, the absolute value is the negative
+    eabs-negpos : NoRoot2 → {p : E2 α} → Pos (eneg p) → eabs p ≡ eneg p
+    eabs-negpos nr {p} h = go (posDec p)
+      where
+      go : (d : Dec (Pos p)) → ifDec d p (eneg p) ≡ eneg p
+      go (yes hp) = eneg-zero-of (pos-antisymm nr hp h)
+      go (no _) = refl
+
+    pos-eabs : (p : E2 α) → Pos (eabs p)
+    pos-eabs p = go (posDec p)
+      where
+      go2 : ¬ Pos p → Pos p ⊎ Pos (eneg p) → Pos (eneg p)
+      go2 n (inl h) = ⊥-elim (n h)
+      go2 n (inr h) = h
+      go : (d : Dec (Pos p)) → Pos (ifDec d p (eneg p))
+      go (yes hp) = hp
+      go (no n) = go2 n (pos-total p)
+
+    -- a ≤ |a|, −a ≤ |a|
+    le-eabs : NoRoot2 → (p : E2 α) → Pos (eadd (eabs p) (eneg p))
+    le-eabs nr p = go (pos-total p)
+      where
+      go : Pos p ⊎ Pos (eneg p) → Pos (eadd (eabs p) (eneg p))
+      go (inl h) = subst (λ r → Pos (eadd r (eneg p))) (sym (eabs-pos h)) (subst Pos (sym (eadd-neg p)) pos-zero)
+      go (inr h) = subst (λ r → Pos (eadd r (eneg p))) (sym (eabs-negpos nr h)) (pos-add nr h h)
+
+    neg-le-eabs : NoRoot2 → (p : E2 α) → Pos (eadd (eabs p) (eneg (eneg p)))
+    neg-le-eabs nr p = go (pos-total p)
+      where
+      go : Pos p ⊎ Pos (eneg p) → Pos (eadd (eabs p) (eneg (eneg p)))
+      go (inl h) = subst (λ r → Pos (eadd r (eneg (eneg p)))) (sym (eabs-pos h)) (subst Pos (sym (i-aa p)) (pos-add nr h h))
+      go (inr h) = subst (λ r → Pos (eadd r (eneg (eneg p)))) (sym (eabs-negpos nr h)) (subst Pos (sym (i-nn0 p)) pos-zero)
+
+    abs-mul' : NoRoot2 → (a b : E2 α) → eabs (emul a b) ≡ emul (eabs a) (eabs b)
+    abs-mul' nr a b = go (pos-total a) (pos-total b)
+      where
+      go : Pos a ⊎ Pos (eneg a) → Pos b ⊎ Pos (eneg b) → eabs (emul a b) ≡ emul (eabs a) (eabs b)
+      go (inl ha) (inl hb) = trans (eabs-pos (pos-mul ha hb)) (sym (cong₂ emul (eabs-pos ha) (eabs-pos hb)))
+      go (inl ha) (inr hb) = trans (eabs-negpos nr (subst Pos (i-mulneg a b) (pos-mul ha hb)))
+        (sym (trans (cong₂ emul (eabs-pos ha) (eabs-negpos nr hb)) (i-mulneg a b)))
+      go (inr ha) (inl hb) = trans (eabs-negpos nr (subst Pos (eneg-mul a b) (pos-mul ha hb)))
+        (sym (trans (cong₂ emul (eabs-negpos nr ha) (eabs-pos hb)) (eneg-mul a b)))
+      go (inr ha) (inr hb) = trans (eabs-pos (subst Pos (i-negnegmul a b) (pos-mul ha hb)))
+        (sym (trans (cong₂ emul (eabs-negpos nr ha) (eabs-negpos nr hb)) (i-negnegmul a b)))
+
+    abs-add' : NoRoot2 → (a b : E2 α) → ele (eabs (eadd a b)) (eadd (eabs a) (eabs b))
+    abs-add' nr a b = go (pos-total (eadd a b))
+      where
+      go : Pos (eadd a b) ⊎ Pos (eneg (eadd a b)) → ele (eabs (eadd a b)) (eadd (eabs a) (eabs b))
+      go (inl h) = subst (λ r → Pos (eadd (eadd (eabs a) (eabs b)) (eneg r))) (sym (eabs-pos h))
+        (subst Pos (i-addle a (eabs a) b (eabs b)) (pos-add nr (le-eabs nr a) (le-eabs nr b)))
+      go (inr h) = subst (λ r → Pos (eadd (eadd (eabs a) (eabs b)) (eneg r))) (sym (eabs-negpos nr h))
+        (subst Pos (i-abs2 (eabs a) (eabs b) a b) (pos-add nr (neg-le-eabs nr a) (neg-le-eabs nr b)))
+
+    abs-neg' : NoRoot2 → (p : E2 α) → eabs (eneg p) ≡ eabs p
+    abs-neg' nr p = go (pos-total p)
+      where
+      go : Pos p ⊎ Pos (eneg p) → eabs (eneg p) ≡ eabs p
+      go (inl h) = trans (eabs-negpos nr (subst Pos (sym (eneg-neg p)) h)) (trans (eneg-neg p) (sym (eabs-pos h)))
+      go (inr h) = trans (eabs-pos h) (sym (eabs-negpos nr h))
+
+    -- THE ORDERED FIELD F[√2]: a field of the kernel again
+    ext2OF : NoRoot2 → OF (E2 α)
+    ext2OF nr = record
+      { zer = ezero ; one = eone ; add = eadd ; mul = emul ; neg = eneg ; le = ele
+      ; add-comm = eadd-comm ; add-assoc = eadd-assoc ; add-zero = eadd-zero ; add-neg = eadd-neg
+      ; mul-comm = emul-comm ; mul-assoc = emul-assoc ; mul-one = emul-one ; mul-zero = emul-zero
+      ; mul-add = emul-add ; neg-mul = eneg-mul ; neg-neg = eneg-neg
+      ; le-refl = λ p → subst Pos (sym (eadd-neg p)) pos-zero
+      ; le-trans = λ {p} {q} {s} h1 h2 → subst Pos (i-trans p q s) (pos-add nr h2 h1)
+      ; add-le-add = λ {a} {b} {c} {d} h1 h2 → subst Pos (i-addle a b c d) (pos-add nr h1 h2)
+      ; mul-le-mul-left = λ {a} {b} {c} hc h → subst Pos (i-mulle c a b) (pos-mul (pos-of-zero-le hc) h)
+      ; mul-nonneg = λ ha hb → zero-le-of-pos (pos-mul (pos-of-zero-le ha) (pos-of-zero-le hb))
+      ; sq-nonneg = λ p → zero-le-of-pos {emul p p} (inl (nn-add (sq-nonneg (fst p)) (two-sq-nonneg (snd p)) ,
+          le-trans (sq-nonneg (nrm p)) (le-of-eq' (sym (nrm-mul p p)))))
+      ; nonpos-mul = λ {a} {b} ha hb → subst Pos (trans (eneg-mul a b) (sym (i-0sub (emul a b))))
+          (pos-mul (negpos-of-le-zero ha) (pos-of-zero-le hb))
+      ; le-of-double = λ {a} {b} h → pos-half (subst Pos (sym (i-addle a b a b)) h)
+      ; le-total = λ p q → tot p q (pos-total (eadd q (eneg p)))
+      ; le-antisymm = λ {p} {q} h1 h2 → anti nr p q h1 h2
+      ; mul-eq-zero = emul-eq-zero nr
+      ; abs = eabs
+      ; abs-mul = abs-mul' nr
+      ; abs-add = abs-add' nr
+      ; abs-zero = eabs-pos pos-zero
+      ; abs-nonneg = λ p → zero-le-of-pos (pos-eabs p)
+      ; abs-of-nonneg = λ h → eabs-pos (pos-of-zero-le h)
+      ; abs-neg = abs-neg' nr
+      }
+      where
+      tot : (p q : E2 α) → Pos (eadd q (eneg p)) ⊎ Pos (eneg (eadd q (eneg p))) → ele p q ⊎ ele q p
+      tot p q (inl h) = inl h
+      tot p q (inr h) = inr (subst Pos (i-flip p q) h)
+      anti : NoRoot2 → (p q : E2 α) → ele p q → ele q p → p ≡ q
+      anti nr p q h1 h2 = ext2 (sym (trans (eq-neg-of-add (fst z)) (neg-neg (fst p)))) (sym (trans (eq-neg-of-add (snd z)) (neg-neg (snd p))))
+        where
+        z = pos-antisymm nr h1 (subst Pos (sym (i-flip p q)) h2)
+
+    -- ── the inverse, the test for zero, the minimum and the maximum ──
+    module WithInv (I : Inv F) where
+      -- (a + b√2)⁻¹ = (a − b√2)/N
+      einv : E2 α → E2 α
+      einv p = mul (fst p) (Inv.inv I (nrm p)) , mul (neg (snd p)) (Inv.inv I (nrm p))
+
+      emul-inv : NoRoot2 → {p : E2 α} → ¬ (p ≡ ezero) → emul p (einv p) ≡ eone
+      emul-inv nr {p} h = ext2
+        (trans ⟪R a=fst p; b=snd p; c=Inv.inv I (nrm p) | a*(a*c) + (1+1)*(b*((-b)*c)) | (a*a - (1+1)*(b*b))*c⟫ hu)
+        ⟪R a=fst p; b=snd p; c=Inv.inv I (nrm p) | a*((-b)*c) + b*(a*c) | 0⟫
+        where
+        hu : mul (nrm p) (Inv.inv I (nrm p)) ≡ one
+        hu = Inv.mul-inv I (λ e → h (zero-of-nrm-zero nr e))
+
+      edec : (p : E2 α) → Dec (p ≡ ezero)
+      edec p = go (Inv.dec I (fst p)) (Inv.dec I (snd p))
+        where
+        go : Dec (fst p ≡ zer) → Dec (snd p ≡ zer) → Dec (p ≡ ezero)
+        go (no ha) _ = no (λ e → ha (cong fst e))
+        go (yes ha) (no hb) = no (λ e → hb (cong snd e))
+        go (yes ha) (yes hb) = yes (ext2 ha hb)
+
+      -- the extension has the inverse and the test for zero that Gram–Schmidt (Q.GS) asks for
+      ext2Inv : (nr : NoRoot2) → Inv (ext2OF nr)
+      ext2Inv nr = record { inv = einv ; mul-inv = λ h → emul-inv nr h ; dec = edec }
+
+    emn emx : E2 α → E2 α → E2 α
+    emn p q = ifDec (posDec (eadd q (eneg p))) p q
+    emx p q = ifDec (posDec (eadd q (eneg p))) q p
+
+    -- …and the minimum and the maximum that Q.Born's scale asks for
+    ext2MinMax : (nr : NoRoot2) → MinMax (ext2OF nr)
+    ext2MinMax nr = record { mn = emn ; mx = emx ; le-mn = λ {a} {x} {y} h1 h2 → lm a x y h1 h2 (posDec (eadd y (eneg x)))
+                           ; mx-le = λ {a} {x} {y} h1 h2 → ml a x y h1 h2 (posDec (eadd y (eneg x))) }
+      where
+      lm : (a x y : E2 α) → ele a x → ele a y → (d : Dec (Pos (eadd y (eneg x)))) → ele a (ifDec d x y)
+      lm a x y h1 h2 (yes _) = h1
+      lm a x y h1 h2 (no _) = h2
+      ml : (a x y : E2 α) → ele x a → ele y a → (d : Dec (Pos (eadd y (eneg x)))) → ele (ifDec d y x) a
+      ml a x y h1 h2 (yes _) = h2
+      ml a x y h1 h2 (no _) = h1

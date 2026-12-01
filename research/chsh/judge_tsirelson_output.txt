@@ -1,0 +1,24 @@
+== T1 quantum, any angles: S <= 2*sqrt(2)  [0.0s]
+   claim: cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) <= 2*sqrt(2)
+   None (None) 
+   numeric : {"disposition": "OPEN", "forced": "N", "next_check": ["measure a0", "measure a1", "measure b0", "measure b1"], "solved": {}, "claim": "cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) <= 2*sqrt(2)", "sheet": "a0=[0,6.2832] earned:any_setting, a1=[0,6.2832] earned:any_setting, b0=[0,6.2832] 
+== T2 quantum, any angles: S <= 2  [0.0s]
+   claim: cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) <= 2
+   None (None) 
+   numeric : {"disposition": "OPEN", "forced": "N", "next_check": ["measure a0", "measure a1", "measure b0", "measure b1"], "solved": {}, "claim": "cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) <= 2", "sheet": "a0=[0,6.2832] earned:any_setting, a1=[0,6.2832] earned:any_setting, b0=[0,6.2832] earned:a
+== T3 CHSH settings: S > 2  [0.0s]
+   claim: cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) > 2
+   None (None) 
+   numeric : {"disposition": "EARNED", "forced": "T", "next_check": [], "solved": {}, "claim": "cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) > 2", "sheet": "a0=0 earned:lab_setting, a1=1.57079633 earned:lab_setting, b0=0.78539816 earned:lab_setting, b1=-0.78539816 earned:lab_setting", "verdict": "T"
+== T4 CHSH settings: S >= 2.8284  [0.0s]
+   claim: cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) >= 2.8284
+   None (None) 
+   numeric : {"disposition": "EARNED", "forced": "T", "next_check": [], "solved": {}, "claim": "cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) >= 2.8284", "sheet": "a0=0 earned:lab_setting, a1=1.57079633 earned:lab_setting, b0=0.78539816 earned:lab_setting, b1=-0.78539816 earned:lab_setting", "verdict
+== T5 CHSH settings: S <= 2.8285  [0.0s]
+   claim: cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) <= 2.8285
+   None (None) 
+   numeric : {"disposition": "EARNED", "forced": "T", "next_check": [], "solved": {}, "claim": "cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) <= 2.8285", "sheet": "a0=0 earned:lab_setting, a1=1.57079633 earned:lab_setting, b0=0.78539816 earned:lab_setting, b1=-0.78539816 earned:lab_setting", "verdict
+== T6 all angles equal: S  [0.0s]
+   claim: cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) == 2
+   None (None) 
+   numeric : {"disposition": "EARNED", "forced": "T", "next_check": [], "solved": {}, "claim": "cos(a0 - b0) + cos(a0 - b1) + cos(a1 - b0) - cos(a1 - b1) == 2", "sheet": "a0=0 earned:lab_setting, a1=0 earned:lab_setting, b0=0 earned:lab_setting, b1=0 earned:lab_setting", "verdict": "T", "grade": "hereditary", "u
