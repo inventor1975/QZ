@@ -64,3 +64,33 @@ def interval(k, n, delta):
     """the frequency k/n with its interval at confidence 1 − δ, cut to [0, 1]"""
     e = half_width(n, delta); p = Fr(k, n)
     return max(Fr(0), p - e), min(Fr(1), p + e)
+
+
+# PUBLISHED ESTIMATES (2026-12-17; Logik2's entry of 12-09: collider results come as coefficients with a covariance,
+# not as counts). A quantity published as value ± sigma is read by a DECLARED rule, never a silent one:
+#   chebyshev: P(|X − E| ≥ k·sigma) ≤ 1/k² for ANY distribution with that standard deviation, so k = sqrt(1/δ);
+#   gaussian:  for a normal X, P(|X − E| ≥ k·sigma) ≤ exp(−k²/2), so k = sqrt(2·ln(1/δ)). This is a BOUND on the
+#              normal quantile, not the quantile: 3.04 sigma at 99% where the table says 2.58 - wider, never narrower.
+# Both rounded outward with the functions above.
+def k_sigma(rule, delta):
+    """how many sigmas hold at confidence 1 − δ under the declared rule (a rational, not below the true multiple)"""
+    delta = Fr(delta)
+    if not (0 < delta < 1): raise ValueError("δ must lie strictly between 0 and 1")
+    if rule == "chebyshev": return sqrt_upper(1 / delta)
+    if rule == "gaussian": return sqrt_upper(2 * ln_upper(1 / delta))
+    raise ValueError(f"the rule is `gaussian` or `chebyshev`: {rule!r}")
+
+
+def positive_semidefinite(m):
+    """exact: is the symmetric rational matrix positive semidefinite? (elimination; a zero pivot needs a zero row)"""
+    a = [[Fr(x) for x in r] for r in m]; n = len(a)
+    for i in range(n):
+        if a[i][i] < 0: return False
+        if a[i][i] == 0:
+            if any(a[i][j] != 0 for j in range(i, n)): return False
+            continue
+        for j in range(i + 1, n):
+            f = a[j][i] / a[i][i]
+            if f:
+                for k in range(i, n): a[j][k] -= f * a[i][k]
+    return True

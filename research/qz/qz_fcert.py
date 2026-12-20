@@ -44,7 +44,7 @@ from fractions import Fraction as Fr
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent / "../../../ZTL")); sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import qz_judge as J, functional as FN
 from subspace import number, R2
-from qz_cert import Refused, kernel_check, _z, _lcm
+from qz_cert import Refused, kernel_check, _z, _lcm, EVOLUTION
 
 MAX_QUESTIONS = 14     # the kernel sweeps 2^n assignments. MEASURED 2026-11-28: 9 questions 2.6 s, 12: 30 s, 13: 65 s
 MUTANT = {}            # TEST-ONLY sabotage: "bound" (a classical maximum one too low), "value" (another quantum value),
@@ -79,6 +79,8 @@ def _parts(x):
 
 
 def build(doc):
+    if doc.get("evolution") is not None: raise Refused(EVOLUTION)
+    if doc.get("state") is not None: raise Refused("the document has `state` (a mixture): not certified yet")
     r = J.run(doc)
     if not r.get("ok"): raise Refused(f"the kernel refuses the document: {r.get('issues')}")
     f = (r["report"].get("qz") or {}).get("functional")

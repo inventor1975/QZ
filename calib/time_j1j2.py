@@ -28,3 +28,10 @@ q = run({"rows": [row("psi", sub="1 0", status="verified"), row("x1", "X", at=1)
 said("ABL: |0>, x open, then found along (3,4)/5", q["probability"]["exact"], "49/50")
 q = run({"rows": [row("z1", "Z", at=1, status="verified"), row("z2", "Z", at=2, status="refuted")], "claim": "z1"})["report"]["qz"]
 said("an impossible record: z +, then z -", q["verdict"], "INCONSISTENT")
+# J1 WRITTEN NATURALLY (Logic1, 2026-12-17): the SAME question three times, and the rotation by the Bloch angle pi/3
+# about x between the moments as `evolution` - the judge pulls the later questions back itself. Must equal J1 above.
+T = "1/2r3 0:-1/2; 0:-1/2 1/2r3"
+f = run({"rows": [row("q1", sub="1 0", at=1), row("q2", sub="1 0", at=2), row("q3", sub="1 0", at=3)], "claim": "q1 | ~q1",
+         "functional": "q1*q2 + q2*q3 - q1*q3",
+         "evolution": [{"after": 1, "unitary": T, "ground": "the-drive"}, {"after": 2, "unitary": T, "ground": "the-drive"}]})["report"]["qz"]["functional"]
+said("J1 with the evolution in the document", (f["classical"]["max"], f["quantum"].get("value"), f["verdict"]), ("1", "3/2", "ABOVE THE CLASSICAL MAXIMUM IN EVERY STATE"))

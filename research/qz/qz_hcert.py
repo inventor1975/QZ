@@ -59,6 +59,8 @@ MUTANT = {}            # TEST-ONLY sabotage, each must be refused BY THE KERNEL 
 
 def build(doc):
     """-> the certificate as data; raises Refused"""
+    if doc.get("evolution") is not None: raise Refused(C.EVOLUTION)
+    if doc.get("state") is not None: raise Refused(C.MIXTURE)
     r = J.run(doc)
     if not r.get("ok"): raise Refused(f"the kernel refuses the document: {r.get('issues')}")
     qz = r["report"].get("qz") or {}

@@ -269,6 +269,26 @@ ok(q["probability"]["exact_range"] == ["1", "1"] and q["lattice"]["verdict"] == 
 q = qz({"rows": [row("up", "Z", "verified"), row("x1", "X"), dict(PAID, status="verified", ground="receipt")], "claim": "x1 & paid"})
 ok(q["probability"].get("exact") == "1/2" and "exact_range" not in q["probability"], "the ordinary atom settled: one exact value, as before")
 
+# 17a. A CLAIM THAT COMPARES NUMBERS BESIDE A CLOCK (2026-12-17; the kernel's clock reads such claims since ZTL 775397d).
+# The QZ layers have no verdict for it, so `survives` is the kernel's own - both sides, and the sabotage
+def _num_ep(claim):
+    rows_ = [{"name": "x", "status": "verified", "ground": "meter", "value": "[2,3]", "means": "x", "expires_on": "recal",
+              "ground_kind": "certificate"},
+             {"name": "y", "status": "verified", "ground": "meter", "value": "[0,1]", "means": "y"},
+             {"name": "recal", "status": "unverified", "means": "recalibration"}]
+    return J.run({"rows": rows_, "claim": claim})["report"]
+_r = _num_ep("x > 1"); q = _r["qz"]; e = q["epochs"][0]
+ok(e.get("floor") == "numeric" and e["survives"] is False and q.get("until") == ["recal"] and "CONTRADICTION" not in q
+   and e["kernel_after"]["disposition"] == "ON CREDIT" and _r["epoch"][0]["survives"] is False,
+   f"x > 1 on a value that expires: EARNED before, ON CREDIT after - it does NOT survive, as the kernel's epoch says ({e})")
+q = _num_ep("y < 2")["qz"]; e = q["epochs"][0]
+ok(e.get("floor") == "numeric" and e["survives"] is True and "until" not in q and "CONTRADICTION" not in q,
+   f"y < 2, a value the clock does not hold: it survives ({e})")
+J.MUTANT_EPOCH_NUMERIC = True
+q = _num_ep("x > 1")["qz"]
+ok(q["epochs"][0]["survives"] is True and "until" not in q, "sabotage (numeric entries read as before 2026-12-17): the false `survives: true` is back")
+J.MUTANT_EPOCH_NUMERIC = False
+
 # 17b. a degree, an ordinary atom and two questions of different contexts in one claim (crashed until 2026-11-28)
 q = qz({"rows": [row("z", "Z", degree="0.3"), row("x", "X"), {"name": "p", "means": "p", "status": "unverified"}],
         "claim": "(z | x) & p"})
@@ -958,6 +978,187 @@ f_ = fn({"rows": PMR, "claim": "m00 | ~m00", "functional": PMF, "data": pm_data(
 ok(f_["data"]["verdict"] == "ABOVE THE CLASSICAL MAXIMUM AT 0.99" and "tautology" not in f_["data"], "the same counts from context-independent measurements do count")
 print(f"  counts: Hoeffding's interval holds against exact binomial tails (worst ratio {worst_:.2f} of the stated chance); win rate, Mermin and the Peres-Mermin trap judged")
 
+# 28e. THE SAME FUNCTIONAL FROM PUBLISHED ESTIMATES (2026-12-17; Logik2's entry of 12-09: value ± sigma, a covariance)
+ET = ["x1*x2*x3", "x1*y2*y3", "y1*x2*y3", "y1*y2*x3"]
+def edata(sig, rule="gaussian", cov=None, ground="record-1", v=("0.94", "-0.94", "-0.94", "-0.94")):
+    d_ = {"estimates": [dict({"term": t_, "value": v_}, **({"sigma": sig} if sig else {}), **({"ground": ground} if ground else {}))
+                        for t_, v_ in zip(ET, v)]}
+    if rule: d_["rule"] = rule
+    if cov: d_["covariance"] = cov
+    return d_
+def efn(d_, conf="0.99"): return fn({"rows": MR, "claim": "x1 | ~x1", "functional": MF, "data": d_, "confidence": conf})
+dd = efn(edata("0.02"))["data"]
+ok(dd["estimate"] == "3.760000000" and dd["sigma"] == "0.080000000" and dd["verdict"] == "ABOVE THE CLASSICAL MAXIMUM AT 0.99"
+   and dd["standing"] == "documented" and Fr(dd["interval"][0]) > Fr("3.51") and Fr(dd["sigmas"]) > Fr("3.03"),
+   f"Mermin from estimates, no covariance: 3.76, sigma the worst case 4*0.02, {dd['sigmas']} sigmas at 99%: {dd['interval']}")
+ok("JOINTLY normal" in dd["assumes"] and "normal" not in efn(edata("0.02", "chebyshev"))["data"]["assumes"],
+   "the gaussian premise is said whole - jointly normal (Logik2, 2026-12-17) - and chebyshev says none")
+ok(Fr(dd["sigmas"]) >= Fr("2.5759"), "the multiple is not below the normal table's 2.5758 for 99% (a bound on the quantile, never narrower)")
+g_, c_ = efn(edata("0.05"))["data"], efn(edata("0.05", "chebyshev"))["data"]
+ok(g_["verdict"].startswith("ABOVE") and c_["verdict"].startswith("NOT SHOWN AT 0.99") and Fr(c_["sigmas"]) >= 10,
+   f"the rule is a premise that decides: the same numbers are above 2 as normal errors and show nothing without that premise: {c_['interval']}")
+ind = [[("0.0004" if i_ == j_ else "0") for j_ in range(4)] for i_ in range(4)]
+full = [[("0.0004" if (i_ == 0) == (j_ == 0) else "-0.0004") for j_ in range(4)] for i_ in range(4)]      # errors that all push F one way
+di, df = efn(edata(None, cov=ind))["data"], efn(edata(None, cov=full))["data"]
+near = lambda t_, x_: Fr(x_) <= Fr(t_) <= Fr(x_) + Fr(1, 10 ** 8)       # a root is rounded UP, so a hair above, never below
+ok(near(di["sigma"], "0.04") and near(df["sigma"], "0.08"),
+   f"a covariance is used: independent errors give 0.04, errors that push the sum one way give the worst case 0.08 ({di['sigma']}, {df['sigma']})")
+anti = [[("0.0004" if (i_ == 0) == (j_ == 0) else "0.0004") for j_ in range(4)] for i_ in range(4)]
+da = efn(edata(None, cov=anti))["data"]
+ok(near(da["sigma"], "0.04"), f"... and errors that partly cancel in the sum give less: {da['sigma']}")
+for bad_, why in ((edata("0.02", rule=None), "must say how an error is read"), (edata("0.02", cov=ind), "ONE authority"), (edata(None), "ONE authority"),
+                  (edata("0"), "above 0"), (edata(0.02), "written as text"), (edata("0.02", v=("0.94", "-0.94", "-0.94", "x")), "not a number"),
+                  (edata(None, cov=[r_[:] for r_ in ind[:3]]), "4 by 4"),
+                  (edata(None, cov=[["0.0004", "0.0001", "0", "0"]] + ind[1:]), "not symmetric"),
+                  (edata(None, cov=[["0.0004", "0.0005", "0", "0"], ["0.0005", "0.0004", "0", "0"]] + ind[2:]), "negative variance")):
+    f_ = efn(bad_); ok(f_["verdict"] == "REFUSED" and why in f_["note"], f"estimates refused: {why}")
+d3 = edata("0.02"); d3["estimates"] = d3["estimates"][:3]; f_ = efn(d3)
+ok(f_["verdict"] == "REFUSED" and "y1*y2*x3" in f_["note"], "a term with no estimate: refused")
+d2 = edata("0.02"); d2["estimates"].append(dict(d2["estimates"][0], term="x3*x2*x1")); f_ = efn(d2)
+ok(f_["verdict"] == "REFUSED" and "estimated twice" in f_["note"], "one product estimated twice, in another order: refused")
+ok(efn(edata("0.02", ground=None))["data"]["standing"].startswith("on credit"), "estimates that name no ground: on credit")
+ok(efn(edata("0.2"))["data"]["verdict"].startswith("NOT SHOWN"), "wide errors: nothing is shown")
+def pm_est(proc):
+    ctx = [[f"m{r_}{c_}" for c_ in range(3)] for r_ in range(3)] + [[f"m{r_}{c_}" for r_ in range(3)] for c_ in range(3)]
+    return {"rule": "gaussian", "ground": "record-pm",
+            "estimates": [dict({"term": "*".join(m_), "value": "1" if i_ < 5 else "-1", "sigma": "0.01"}, **({"procedure": proc} if proc else {}))
+                          for i_, m_ in enumerate(ctx)]}
+f_ = fn({"rows": PMR, "claim": "m00 | ~m00", "functional": PMF, "data": pm_est(None)})
+ok(f_["data"]["verdict"].startswith("NOT SHOWN") and len(f_["data"]["tautology"]["terms"]) == 6, "the Peres-Mermin trap holds for estimates too: an average of a tautology tests nothing")
+f_ = fn({"rows": PMR, "claim": "m00 | ~m00", "functional": PMF, "data": pm_est("sequential")})
+ok(f_["data"]["verdict"] == "ABOVE THE CLASSICAL MAXIMUM AT 0.99" and "tautology" not in f_["data"] and f_["data"]["standing"] == "documented",
+   "... and from context-independent measurements they count; one ground for the whole data is read")
+ok(fn({"rows": MR, "claim": "x1 | ~x1", "functional": MF, "data": mdata(4850, 150, 4850, 150)})["data"]["rule"].startswith("Hoeffding"), "counts are read as before")
+functional.MUTANT_ESTIMATES_INDEPENDENT = True
+try: got_ = efn(edata("0.02"))["data"]["sigma"]
+finally: functional.MUTANT_ESTIMATES_INDEPENDENT = False
+ok(near(got_, "0.04"), f"sabotage (independence taken in silence): the sigma halves to {got_} - the first check of this section would fail")
+print("  estimates: value ± sigma under a declared rule (gaussian, chebyshev), with a covariance or the worst case without one; refusals and the tautology trap")
+
+# 28f. RECONSTRUCTED, NOT MEASURED; AND ENTANGLEMENT FROM PUBLISHED COEFFICIENTS (2026-12-17; Logik2's entry of 12-09)
+d_ = edata("0.02"); d_["obtained"] = "reconstructed"; d_["through"] = "decay angles measure the spin"
+dd = efn(d_)["data"]
+ok(dd["verdict"].startswith("ABOVE") and "CONDITIONAL" in dd["standing"] and dd["reconstructed_through"] == ["decay angles measure the spin"],
+   "a reconstructed outcome: the number is judged as before, and the standing says the verdict is conditional on the premise")
+ok("CONDITIONAL" not in efn(edata("0.02"))["data"]["standing"], "... and a measured one carries no such condition")
+d_ = edata("0.02"); d_["obtained"] = "reconstructed"; f_ = efn(d_)
+ok(f_["verdict"] == "REFUSED" and "through" in f_["note"], "reconstructed with no premise named: refused")
+d_ = edata("0.02"); d_["obtained"] = "guessed"; ok(efn(d_)["verdict"] == "REFUSED", "`obtained` is measured or reconstructed, nothing else")
+import entangle
+def ent(vals, sig="0.001", **kw):
+    e_ = {"estimates": [{"term": t_, "value": v_, "sigma": sig, "ground": "rec"} for t_, v_ in vals.items()], "rule": "gaussian"}; e_.update(kw)
+    return qz({"rows": [row("z1", "ZI"), row("z2", "IZ")], "claim": "z1 | ~z1", "entanglement": e_})["entanglement"]
+wern = lambda p_: {"XX": str(-Fr(p_)), "YY": str(-Fr(p_)), "ZZ": str(-Fr(p_))}                 # the Werner state: entangled exactly above 1/3
+PHI, SING = [1, 0, 0, 1], [0, 1, -1, 0]            # the vectors named BEFORE the data: for the singlet family, for (|00> + |11>)
+ok(ent(wern("0.34"), witness=PHI)["verdict"] == "ENTANGLED AT 0.99" and ent(wern("0.33"), witness=PHI)["verdict"].startswith("NOT SHOWN"),
+   "the Werner state, the vector named beforehand: entangled at p = 0.34, not shown at 0.33 - the known threshold 1/3, from three coefficients")
+# THE LEVEL IS EARNED ONLY BY A NAMED VECTOR (2026-12-20): the same state with no `witness` - the search finds the vector from the same estimates
+e_ = ent(wern("0.34"))
+ok(e_["verdict"].startswith("NOT SHOWN AT 0.99") and "earns no level" in e_["verdict"] and e_["found_from_data"]["vector"] == ["1", "0", "0", "1"]
+   and Fr(e_["interval"][1]) < 0 and not e_["verdict"].startswith("ENTANGLED"),
+   f"no vector named: what the search found is shown with its interval, and NO level is given for it: {e_['verdict'][:70]}")
+ok("found_from_data" not in ent(wern("0.34"), witness=PHI) and "found_from_data" not in ent(wern("0.33")),
+   "a named vector, or nothing found below 0: no such note")
+import random as _rn
+_r = _rn.Random(20261220); _T = {"ZI": 1.0, "IZ": 1.0, "ZZ": 1.0}; _L = [a_ + b_ for a_ in "IXYZ" for b_ in "IXYZ" if a_ + b_ != "II"]
+_cov = [[("0.0025" if i_ == j_ else "0") for j_ in range(15)] for i_ in range(15)]; _false = _found = 0
+for _ in range(60):
+    _e = {"estimates": [{"term": p_, "value": "%.5f" % (_T.get(p_, 0.0) + _r.gauss(0, 0.05)), "ground": "sim"} for p_ in _L], "rule": "gaussian", "covariance": _cov}
+    _v = entangle.layer(_e, "0.99"); _false += _v["verdict"].startswith("ENTANGLED"); _found += "found_from_data" in _v
+ok(_false == 0 and _found >= 1,
+   f"PLANTED a separable state (|00><00|) with noise 0.05, sixty draws, no vector named: never ENTANGLED AT 0.99; the search went below 0 in {_found} of them and each is said to hold no level")
+e_ = ent(wern("0.9"), sig="0.03", witness=PHI)
+ok(e_["estimate"] == "-0.850000000" and Fr(e_["interval"][1]) < 0 and e_["witness"]["weights"] == {"II": "1/2", "XX": "1/2", "YY": "1/2", "ZZ": "1/2"},
+   f"the witness is linear with exact weights: F = (1 + XX + YY + ZZ)/2 = -0.85: {e_['interval']}")
+ok(ent(wern("0.4"), sig="0.05")["verdict"].startswith("NOT SHOWN") and "not a verdict of separability" in ent(wern("0.4"), sig="0.05")["verdict"],
+   "the same state with wide errors: not shown, and that is said not to mean separable")
+ok(ent({"XX": "0.9", "YY": "-0.9", "ZZ": "0.9"}, sig="0.03", witness=SING)["verdict"].startswith("ENTANGLED")
+   and ent({"XX": "0.9", "YY": "-0.9", "ZZ": "0.9"}, sig="0.03")["found_from_data"]["by"].startswith("singlet"), "another Bell state is shown by another vector (and the search finds that one)")
+ALL15 = {a_ + b_: "0" for a_ in "IXYZ" for b_ in "IXYZ" if a_ + b_ != "II"}
+ok(ent(dict(ALL15, ZI="1", IZ="1", ZZ="1"))["verdict"].startswith("NOT SHOWN"), "a product state |00>, all fifteen coefficients: not shown")
+# a state no Bell vector shows: the singlet turned on the first qubit by a rational rotation about z (cos, sin = 3/5, 4/5)
+rot = dict(ALL15, ZZ="-1", XX="-3/5", XY="-4/5", YX="4/5", YY="-3/5")
+e_ = ent({k_: str(Fr(v_) * Fr(1, 2)) for k_, v_ in rot.items()}, sig="0.005")
+ok(e_["verdict"].startswith("NOT SHOWN") and e_["found_from_data"]["by"].startswith("the lowest eigenvector"),
+   f"a rotated singlet at half weight (entangled; four Bell vectors give at best 0.1): found by the searched vector, with no level: {e_['interval']}")
+_named = ent({k_: str(Fr(v_) * Fr(1, 2)) for k_, v_ in rot.items()}, sig="0.005", witness=e_["found_from_data"]["witness"])
+ok(_named["verdict"] == "ENTANGLED AT 0.99" and _named["interval"] == e_["interval"],
+   "the found vector, NAMED in a document: the same interval, and now the level (it is the document that answers for when it was chosen)")
+ok("not_said" in e_ and "Bell" in e_["not_said"], "what is not said travels with the verdict")
+# the search is not trusted, the inequality is: on separable states F >= 0 for EVERY vector - random rational product states and mixtures
+rnd_ = random.Random(1712); worst_f = None
+def bloch():
+    while True:
+        n_ = [Fr(rnd_.randint(-9, 9), 10) for _ in range(3)]
+        if sum(x_ * x_ for x_ in n_) <= 1: return n_
+for _ in range(300):
+    parts = [(bloch(), bloch()) for _ in range(rnd_.randint(1, 3))]; wt = Fr(1, len(parts))
+    c_ = {"II": Fr(1)}
+    for i_, a_ in enumerate("XYZ"):
+        c_[a_ + "I"] = sum(wt * p_[0][i_] for p_ in parts); c_["I" + a_] = sum(wt * p_[1][i_] for p_ in parts)
+        for j_, b_ in enumerate("XYZ"): c_[a_ + b_] = sum(wt * p_[0][i_] * p_[1][j_] for p_ in parts)
+    v_ = [(Fr(rnd_.randint(-5, 5)), Fr(rnd_.randint(-5, 5))) for _ in range(4)]
+    if all(x_ == (0, 0) for x_ in v_): continue
+    w_ = entangle.weights(v_); f_val = sum(w_[p_] * c_[p_] for p_ in entangle.LABELS)
+    worst_f = f_val if worst_f is None else min(worst_f, f_val)
+ok(worst_f >= 0, f"300 random separable states against random vectors: the witness is never below 0, exactly (lowest {float(worst_f):.4f})")
+for bad_, why in (({"estimates": [{"term": "XQ", "value": "0", "sigma": "0.1"}], "rule": "gaussian"}, "Pauli product"),
+                  ({"estimates": [{"term": "XX", "value": "0", "sigma": "0.1"}], "rule": "gaussian"}, "needs"),
+                  ({"estimates": [{"term": t_, "value": "-0.9", "sigma": "0.01"} for t_ in ("XX", "YY", "ZZ")]}, "must say how an error is read"),
+                  ({"estimates": [{"term": t_, "value": "-0.9", "sigma": "0.01"} for t_ in ("XX", "YY", "ZZ")], "rule": "gaussian", "witness": [0, 0, 0, 0]}, "zero vector")):
+    r_ = qz({"rows": [row("z1", "ZI")], "claim": "z1 | ~z1", "entanglement": bad_})["entanglement"]
+    ok(r_["verdict"] == "REFUSED" and why in r_["note"], f"entanglement refused: {why}")
+e_ = ent(wern("0.9"), sig="0.03", witness=[0, 1, 1, 0])
+ok(e_["verdict"].startswith("NOT SHOWN") and e_["witness"]["found"] == "the document's vector", "a vector named by the document is used as it is - a poor one shows nothing, and proves nothing false")
+e_ = ent(wern("0.9"), sig="0.03", obtained="reconstructed", through="decay angles measure the spin", witness=PHI)
+ok(e_["verdict"].startswith("ENTANGLED") and "CONDITIONAL" in e_["standing"], "entanglement from reconstructed outcomes: conditional on the premise, said in the standing")
+entangle.MUTANT_NO_TRANSPOSE = True
+try: got_ = ent(wern("0.9"), sig="0.03", witness=PHI)["verdict"]
+finally: entangle.MUTANT_NO_TRANSPOSE = False
+ok(got_.startswith("NOT SHOWN") and "earns no level" not in got_ and ent(wern("0.9"), sig="0.03", witness=PHI)["verdict"].startswith("ENTANGLED"), "sabotage (the partial transpose forgotten): no state is ever shown entangled - the Werner check would fail")
+print("  entanglement: a linear witness from the partial transpose, exact weights, the estimates' interval; Werner threshold, a searched vector, 300 separable states")
+
+# 28g. COUNTS ON CLAIMS ABOUT A RECORD (2026-12-17; Logik2's entry of 12-02: survey order effects)
+def hrow(name, sub, at=None, status="unverified"):
+    r_ = {"name": name, "means": name, "subspace": sub, "status": status}
+    if at is not None: r_["at"] = at
+    if status == "verified": r_["ground"] = "prepared"
+    return r_
+HAB = [hrow("st", "1 2 0", status="verified"), hrow("a", "1 0 0", 1), hrow("b", "1 1 0", 2)]          # a asked first: P(a & ~b) = 1/10
+HBA = [hrow("st", "1 2 0", status="verified"), hrow("b", "1 1 0", 1), hrow("a", "1 0 0", 2)]          # b asked first: P(a & ~b) = 1/20
+def hq(rows_, hc, **kw): return qz(dict({"rows": rows_, "claim": "a", "history_counts": hc}, **kw))
+def hc_(claim_, counts_, ground="survey-1"): return dict({"claim": claim_, "counts": counts_}, **({"ground": ground} if ground else {}))
+q = hq(HAB, [hc_("a & ~b", "100/1000"), hc_("a & b", "105/1000")]); h_ = q["history_counts"]
+ok(h_["verdict"] == "AGREES AT 0.99" and [c_["exact"] for c_ in h_["claims"]] == ["1/10", "1/10"] and h_["standing"] == "documented"
+   and q["verdict"] == "OPEN (probability 1/5)",
+   f"two counted record claims agree with their sequential probabilities; the document's own verdict is untouched: {h_['claims'][0]['interval']}")
+h_ = hq(HAB, [hc_("a & ~b", "300/1000")])["history_counts"]
+ok(h_["verdict"] == "CONFLICT AT 0.99" and h_["claims"][0]["inside"] is False and "order of the measurements" in h_["note"],
+   "counts that exclude the sequential probability: CONFLICT AT 0.99, and the judge does not say which part is wrong")
+ab, ba = hq(HAB, [hc_("a & ~b", "2000/20000")])["history_counts"], hq(HBA, [hc_("a & ~b", "2000/20000")])["history_counts"]
+ok(ab["verdict"].startswith("AGREES") and ba["verdict"].startswith("CONFLICT") and ba["claims"][0]["exact"] == "1/20",
+   "THE ORDER IS PART OF THE CLAIM: the same counts agree with 'a, then b' (1/10) and contradict 'b, then a' (1/20)")
+HW = [hrow("st", "1 2 0; 0 0 1", status="verified"), hrow("a", "1 0 0", 1), hrow("b", "1 1 1", 2)]   # a wider knowledge: a range, not a number
+w1, w2 = hq(HW, [hc_("a & ~b", "100/1000")])["history_counts"], hq(HW, [hc_("a & ~b", "500/1000")])["history_counts"]
+ok(w1["verdict"] == "NOT CONTRADICTED AT 0.99" and w1["claims"][0]["inside"] is None and "within" in w1["claims"][0],
+   f"on a wider knowledge the probability is a range: counts that meet it contradict nothing and confirm nothing: {w1['claims'][0]['within']}")
+ok(w2["verdict"] == "CONFLICT AT 0.99", "... and counts that no state of the knowledge can give are a conflict")
+two = [hc_("a & ~b", "153/1000"), hc_("a & b", "100/1000")]
+ok(hq(HAB, two)["history_counts"]["verdict"].startswith("AGREES"), "two claims share the confidence (union bound): 153/1000 against 1/10 is inside the wider interval")
+J.MUTANT_HISTORY_NO_UNION = True
+try: got_ = hq(HAB, two)["history_counts"]["verdict"]
+finally: J.MUTANT_HISTORY_NO_UNION = False
+ok(got_.startswith("CONFLICT"), "sabotage (no union bound): the same counts become a false conflict - the check above would fail")
+ok(hq(HAB, [hc_("a & ~b", "100/1000", ground=None)])["history_counts"]["standing"].startswith("on credit"), "a counted claim with no ground: on credit")
+ok(hq(HAB, [hc_("a & ~b", "100/1000")], confidence="0.5")["history_counts"]["confidence"] == "0.5", "the document's confidence is used")
+for bad_, why in (([hc_("a & ~b", "5/3")], "not 'k/n'"), ([hc_("a & ~b", "many")], "not 'k/n'"), ([hc_("st", "3/10")], "not a claim about a record"),
+                  ([], "1 to 32"), ([{"counts": "1/2"}], "a counted claim is"), ([hc_("a & (", "1/2")], "refused by the judge")):
+    h_ = hq(HAB, bad_)["history_counts"]; ok(h_["verdict"] == "REFUSED" and why in h_["note"], f"history counts refused: {why}")
+ok("history_counts" not in qz({"rows": HAB, "claim": "a"}), "no counted claims: no layer")
+print("  history counts: counted record claims against sequential probabilities; the order decides; ranges, union bound, refusals")
+print("  evolution: later questions pulled back through the steps (last step first), against numpy; the boundary, the order, refusals; the older writers refuse (the certificate is qz_ecert)")
+print("  mixture: an ensemble judged per component; the support decides the lattice verdict, the weights the probability; three decompositions, numpy, refusals")
+
 # 29. AGENTS (2026-11-29, queue item A): Frauchiger and Renner's protocol as four runs of one document
 # the two labs after the preparation: coin (heads 0, tails 1) and spin (down 0, up 1), (|h,down> + |t,down> + |t,up>)/sqrt 3
 def mrow(name, obs_, at, runs_): return dict(trow(name, obs_, at), run=runs_)
@@ -976,6 +1177,212 @@ ok(q["kernel"] == "EARNED IF STABLE" and q["verdict"] == "NO ONE RECORD: THE CLA
    f"the chain: a classical tautology, each premise certain in its own run, the conclusion 11/12 in its run: {q['history']['parts']}")
 r = J.run({"rows": FR[:3] + [mrow("okb", "-XI", 3, "A B")], "claim": "up -> okb"})
 ok(r["report"]["qz"]["verdict"] == "REFUSED" and "say which run" in r["report"]["qz"]["note"], "measurements made in two runs alike: the claim must say which run")
+
+# 28h. EVOLUTION BETWEEN MOMENTS (2026-12-17; the shape agreed with Logic2): the judge pulls the later questions back itself
+EH = "1/2r2 1/2r2; 1/2r2 -1/2r2"; ES = "1 0; 0 0:1"                 # Hadamard; the phase gate diag(1, i): they do not commute
+def estep(after, u, ground="the optical table"): return dict({"after": after, "unitary": u}, **({"ground": ground} if ground else {}))
+def edoc(ev, rows_, claim): return dict({"rows": rows_, "claim": claim}, **({"evolution": ev} if ev is not None else {}))
+E0 = [hrow("st", "1 0", status="verified"), hrow("a", "1 0", 1), hrow("b", "1 0", 2)]
+q = qz(edoc([estep(1, EH)], E0, "b"))
+ok(q["verdict"] == "OPEN (probability 1/2)" and q["history"]["evolution"]["pulled_back"] == {"b": ["1"]} and q["standing"].startswith("on credit: the observables"),
+   f"a splitter after moment 1: the later question is read pulled back, 1/2: {q['verdict']} {q['history'].get('evolution')}")
+ok(qz(edoc(None, E0, "b"))["verdict"] == "TRUE IN EVERY RECORD", "the same rows with no evolution: certain")
+ok(qz(edoc([estep(1, EH)], E0, "b"))["probability"] == qz(edoc(None, E0[:2] + [hrow("b", "1 1", 2)], "b"))["probability"],
+   "the judge's pull-back equals the one written by hand (H†|0> = (1,1)/sqrt2)")
+# the boundary: a question asked AT the moment `after` is asked BEFORE the step
+q = qz(edoc([estep(2, EH)], E0, "b"))
+ok(q["verdict"] == "TRUE IN EVERY RECORD" and q["history"]["evolution"]["pulled_back"] == {}, f"a question at the moment `after` is not pulled back: {q['verdict']}")
+q = qz(edoc([estep("3/2", EH)], E0, "b"))
+ok(q["verdict"] == "OPEN (probability 1/2)", "a step at a moment written 3/2, between the questions, is read")
+ok(qz(edoc([estep(1, EH), estep("3/2", EH)], E0, "b"))["verdict"] == "TRUE IN EVERY RECORD", "two splitters in a row are no splitter (H·H = 1)")
+# THE ORDER OF THE STEPS (Logic2's catch): U1 = H after 1, U2 = S after 2; the question X+ = (1,1) at 3 is read as
+# H†S†(1,1) = (1, i) up to a factor: from |0> the probability is 1/2. Undone in the wrong order it is S†H†(1,1) = |0>: certain.
+EO = [hrow("st", "1 0", status="verified"), hrow("a", "1 0", 1), hrow("c", "1 1", 3)]
+q = qz(edoc([estep(1, EH), estep(2, ES)], EO, "c"))
+ok(q["verdict"] == "OPEN (probability 1/2)" and q["history"]["evolution"]["pulled_back"] == {"c": ["1", "2"]}, f"two steps: undone last step first: {q['verdict']}")
+ok(q["probability"] == qz(edoc(None, EO[:2] + [hrow("c", "1 0:1", 3)], "c"))["probability"], "and equal to the hand-written (1, i)")
+ok(qz(edoc([estep(2, ES), estep(1, EH)], EO, "c"))["verdict"] == "OPEN (probability 1/2)", "the order in the LIST does not matter: the moments decide")
+ok(qz(edoc([estep(1, ES), estep(2, EH)], EO, "c"))["verdict"] == "TRUE IN EVERY RECORD", "the steps exchanged in TIME: another experiment, another answer")
+J.MUTANT_EVOLUTION_ORDER = True
+try: ok(qz(edoc([estep(1, EH), estep(2, ES)], EO, "c"))["verdict"] == "TRUE IN EVERY RECORD", "SABOTAGE (steps undone first step first): caught by the order test")
+finally: J.MUTANT_EVOLUTION_ORDER = False
+# WHICH SIDE (Logic2's catch, 2026-12-17): H, the phase gate and a permutation are symmetric or diagonal - on them U† and
+# conj(U) pull back alike. A rotation with cosine 3/5 and sine 4/5 is not symmetric: the matrix "3/5 4/5; -4/5 3/5" takes
+# |0> to its first COLUMN (3, -4)/5. Asked after it: "is it (3, -4)?" - certain; "is it (3, 4)?" - 49/625; "is it |0>?" - 9/25.
+ER = "3/5 4/5; -4/5 3/5"
+ERW = [("3 -4", "TRUE IN EVERY RECORD"), ("3 4", "OPEN (probability 49/625)"), ("1 0", "OPEN (probability 9/25)"), ("4 3", "FALSE IN EVERY RECORD")]
+for sub_, want_ in ERW:
+    q = qz(edoc([estep(1, ER)], [hrow("st", "1 0", status="verified"), hrow("c", sub_, 2)], "c"))
+    ok(q["verdict"] == want_, f"a rotation that is not symmetric, the question {sub_!r} after it: {q['verdict']} (expected {want_})")
+J.MUTANT_EVOLUTION_TRANSPOSE = True
+try:
+    got_ = [qz(edoc([estep(1, ER)], [hrow("st", "1 0", status="verified"), hrow("c", sub_, 2)], "c"))["verdict"] for sub_, _ in ERW]
+    ok(got_[0] != ERW[0][1] and got_[1] == "TRUE IN EVERY RECORD" and got_[2] == ERW[2][1],
+       f"SABOTAGE (conj(U) in place of U†): caught by the rotation, and NOT by the question |0> (the symmetric part): {got_}")
+    ok(qz(edoc([estep(1, EH)], E0, "b"))["verdict"] == "OPEN (probability 1/2)" and qz(edoc([estep(1, EH), estep(2, ES)], EO, "c"))["verdict"] == "OPEN (probability 1/2)",
+       "the same sabotage is INVISIBLE on the splitter and the phase gate - which is why the rotation is in the suite")
+finally: J.MUTANT_EVOLUTION_TRANSPOSE = False
+# Pauli questions are pulled back too: z, a splitter, then x - the x repeats the z (H†XH = Z)
+q = qz({"rows": [trow("z1", "Z", 1), trow("x2", "X", 2)], "claim": "x2 = z1", "evolution": [estep(1, EH)]})
+ok(q["verdict"] == "TRUE IN EVERY RECORD", f"z, H, x: the second answer repeats the first: {q['verdict']}")
+ok(qz({"rows": [trow("z1", "Z", 1), trow("x2", "X", 2)], "claim": "x2 = z1"})["verdict"] == "OPEN (probability 1/2)", "without the step it is a coin")
+# the ground of a step: without it the verdict is on credit, and says so
+E1 = [dict(r_, observable_ground="the-setup") for r_ in E0]
+ok(qz(edoc([estep(1, EH)], E1, "b"))["standing"] == "grounded", "every declaration grounded, the step too: grounded")
+q = qz(edoc([estep(1, EH, None)], E1, "b"))
+ok(q["standing"] == "on credit: the evolution after the moment(s) ['1'] is declared, not grounded" and q["history"]["evolution"]["not_grounded"] == ["1"],
+   f"a step with no ground is on credit: {q['standing']}")
+# refusals by form - none raises
+for ev_, word in (([estep(1, "1 1; 0 1")], "not unitary"), ([estep(1, "1 0 0; 0 1 0; 0 0 1")], "size 3 in a space of dimension 2"),
+                  ([estep(1, "1 0")], "not square"), ([estep(1, EH), estep(1, ES)], "same moment"), ([estep("soon", EH)], "not a moment"),
+                  ([{"after": 1}], "no `unitary`"), ([], "a list of 1 to 8"), ("H", "a list of 1 to 8"), ([estep(1, "1 x; 0 1")], "not a number"),
+                  ([estep(1, "2 0; 0 2")], "not unitary"), ([estep(1, "1/2r2 1/2r2; 1/2r2 1/2r2")], "not unitary")):
+    q = qz(edoc(ev_, E0, "b"))
+    ok(q["verdict"] == "REFUSED" and word in q["note"], f"evolution refused ({word}): {q.get('note')}")
+q = qz(edoc([estep(1, EH)], [hrow("st", "1 0", status="verified"), hrow("b", "1 0")], "b"))
+ok(q["verdict"] == "REFUSED" and "no row has a moment" in q["note"], f"evolution with no moments is refused: {q.get('note')}")
+# INDEPENDENT RECOMPUTATION (numpy, the Schroedinger picture: the STATE goes through the steps, the questions stay as
+# written): P(a yes at 1, b yes at 3) with a step before a, one between and - for the boundary - one after b
+import numpy as _np, random as _rnd
+_rnd.seed(1217)
+EU = {"H": (EH, _np.array([[1, 1], [1, -1]]) / _np.sqrt(2)), "S": (ES, _np.array([[1, 0], [0, 1j]])), "X": ("0 1; 1 0", _np.array([[0, 1], [1, 0]])),
+      "R": ("3/5 4/5; -4/5 3/5", _np.array([[.6, .8], [-.8, .6]])), "Y": ("0 0:-1; 0:1 0", _np.array([[0, -1j], [1j, 0]])),
+      "T": ("1/2r3 0:-1/2; 0:-1/2 1/2r3", _np.array([[_np.sqrt(3) / 2, -.5j], [-.5j, _np.sqrt(3) / 2]]))}
+EV = {"1 0": [1, 0], "0 1": [0, 1], "1 1": [1, 1], "1 0:1": [1, 1j], "3 4": [3, 4], "1 -1": [1, -1], "2 0:1": [2, 1j]}
+def _proj(v): v = _np.array(v, dtype=complex); v = v / _np.linalg.norm(v); return _np.outer(v, v.conj())
+worst = 0.0; seen = set()
+for _ in range(120):
+    k0, k1, k2 = (_rnd.choice(sorted(EU)) for _ in range(3)); s0, sa, sb = (_rnd.choice(sorted(EV)) for _ in range(3))
+    q = qz(edoc([estep("1/2", EU[k0][0]), estep(2, EU[k1][0]), estep(3, EU[k2][0])],
+                [hrow("st", s0, status="verified"), hrow("a", sa, 1), hrow("b", sb, 3)], "a & b"))
+    psi = _np.array(EV[s0], dtype=complex); psi = psi / _np.linalg.norm(psi)
+    want = float(_np.linalg.norm(_proj(EV[sb]) @ EU[k1][1] @ _proj(EV[sa]) @ EU[k0][1] @ psi) ** 2)
+    ex = q["probability"]["exact"] if q["probability"] else {"TRUE IN EVERY RECORD": "1", "FALSE IN EVERY RECORD": "0"}[q["verdict"]]
+    x_ = J.number(ex); got = float(x_) if isinstance(x_, Fr) else float(sum(x_.approx(12)) / 2)
+    worst = max(worst, abs(got - want)); seen.add((k0, k1))
+    ok(abs(got - want) < 1e-9, f"evolution against numpy: {k0} {k1} {k2} | {s0} | {sa} | {sb}: judge {ex} ({got}), numpy {want}")
+ok(len(seen) >= 25, f"the random documents covered {len(seen)} pairs of steps")
+# the functional layer reads the same steps: Leggett-Garg written naturally (the SAME question three times, a rotation
+# by the Bloch angle pi/3 between) is the hand-pulled-back calibration J1: K3 = 3/2 against the macrorealist 1
+ET = EU["T"][0]
+LGN = [hrow("q1", "1 0", 1), hrow("q2", "1 0", 2), hrow("q3", "1 0", 3)]
+f_ = qz({"rows": LGN, "claim": "q1 | ~q1", "functional": "q1*q2 + q2*q3 - q1*q3", "evolution": [estep(1, ET), estep(2, ET)]})["functional"]
+ok((f_["classical"]["max"], f_["quantum"].get("value"), f_["verdict"]) == ("1", "3/2", "ABOVE THE CLASSICAL MAXIMUM IN EVERY STATE")
+   and f_["evolution"]["pulled_back"] == {"q2": ["1"], "q3": ["1", "2"]}, f"Leggett-Garg with the evolution in the document: {f_['quantum']} {f_['verdict']}")
+f_ = qz({"rows": LGN, "claim": "q1 | ~q1", "functional": "q1*q2 + q2*q3 - q1*q3"})["functional"]
+ok(f_["quantum"].get("value") != "3/2", f"the same rows with no evolution give no violation: {f_['quantum']} {f_['verdict']}")
+f_ = qz({"rows": LGN, "claim": "q1 | ~q1", "functional": "q1*q2 + q2*q3 - q1*q3", "evolution": [estep(1, "1 1; 0 1")]})["functional"]
+ok(f_["verdict"] == "REFUSED" and "not unitary" in f_["note"], "a functional over a non-unitary step is refused")
+# an absorber is one more level and a unitary on it (the bomb tester, calib/bomb_ev.py): basis (u, l, absorbed), the
+# live bomb exchanges u and absorbed after moment 1; the dark port and "it exploded" are written as they are AT the detectors
+EB = [estep(1, "0 0 1; 0 1 0; 1 0 0", "a-live-bomb")]
+BP = hrow("pre", "1 1 0", status="verified")
+ok(qz(edoc(EB, [BP, hrow("D", "1 -1 0", 2)], "D"))["verdict"] == "OPEN (probability 1/4)", "the bomb: the dark port clicks in 1/4")
+ok(qz(edoc(EB, [BP, hrow("boom", "0 0 1", 2)], "boom"))["verdict"] == "OPEN (probability 1/2)", "the bomb: it explodes in 1/2")
+ok(qz(edoc(EB, [BP, hrow("low", "0 1 0", 1), hrow("D", "1 -1 0", 2, "verified")], "low"))["verdict"] == "TRUE IN EVERY RECORD", "the bomb: D clicked, so the other arm - certain")
+ok(qz(edoc(None, [BP, hrow("D", "1 -1 0", 2)], "D"))["verdict"] == "FALSE IN EVERY RECORD", "no bomb: the dark port never clicks")
+# counts on claims about a record see the steps too
+q = qz(dict(edoc([estep(1, EH)], E0, "b"), history_counts=[{"claim": "a & b", "counts": "5010/10000", "ground": "log"}], confidence="0.99"))
+ok(q["history_counts"]["verdict"] == "AGREES AT 0.99" and q["history_counts"]["claims"][0]["exact"] == "1/2", f"history counts with a step: {q['history_counts']}")
+# the other certificate writers refuse such a document aloud (its certificate is qz_ecert: rational steps, not beside a mixture)
+import qz_cert as _C, qz_fcert as _F, qz_hcert as _Hc, qz_scert as _Sc
+for name_, fn in (("qz_cert.read", _C.read), ("qz_fcert.build", _F.build), ("qz_hcert.build", _Hc.build), ("qz_scert.build", _Sc.build)):
+    try: fn(edoc([estep(1, EH)], E0, "b")); got_ = "no refusal"
+    except Exception as e: got_ = f"{type(e).__name__}: {e}"
+    ok(got_.startswith("Refused") and "evolution" in got_, f"{name_} refuses a document with evolution: {got_[:90]}")
+
+# 28i. A MIXED STATE AS AN ENSEMBLE (2026-12-17; the shape agreed with Logic2): judged once per component, put together
+def mdoc(rows_, claim, mix, ground="the-source", **kw):
+    return dict({"rows": rows_, "claim": claim, "state": dict({"mixture": [{"weight": w_, "vector": v_} for w_, v_ in mix]}, **({"ground": ground} if ground else {}))}, **kw)
+MZ = [("1/2", "1 0"), ("1/2", "0 1")]; MX = [("1/2", "1 1"), ("1/2", "1 -1")]; MY = [("1/2", "1 0:1"), ("1/2", "1 0:-1")]
+GZ = dict(hrow("z", "1 0"), observable_ground="the-setup")
+q = qz(mdoc([GZ], "z", MZ))
+ok(q["verdict"] == "OPEN (probability 1/2)" and q["lattice"]["verdict"] == "undetermined" and q["lattice"]["knowledge_dimension"] == 2
+   and q["standing"] == "grounded" and [c_["verdict"] for c_ in q["mixture"]["components"]] == ["true", "false"],
+   f"the maximally mixed qubit: z is open, 1/2: {q['verdict']} {q['mixture']['components']}")
+# ONE state, three ways of writing it: the verdict and the probability are the state's, not the decomposition's
+for cl in ("z", "~z", "z | ~z", "z & ~z"):
+    a_, b_, c_ = (qz(mdoc([GZ], cl, m_)) for m_ in (MZ, MX, MY))
+    ok((a_["verdict"], a_["probability"], a_["lattice"]["verdict"]) == (b_["verdict"], b_["probability"], b_["lattice"]["verdict"])
+       == (c_["verdict"], c_["probability"], c_["lattice"]["verdict"]), f"the same state written three ways gives one answer for {cl!r}: {a_['verdict']} / {b_['verdict']} / {c_['verdict']}")
+# the weights move the probability and nothing else
+q = qz(mdoc([GZ], "z", [("1/3", "1 0"), ("2/3", "1 1")]))
+ok(q["verdict"] == "OPEN (probability 2/3)", f"1/3 of |0> and 2/3 of |+>: z with 1/3 + 2/3 * 1/2 = 2/3: {q['verdict']}")
+q2 = qz(mdoc([GZ], "z", [("9/10", "1 0"), ("1/10", "1 1")]))
+ok(q2["verdict"] == "OPEN (probability 19/20)" and q2["lattice"] == q["lattice"], "other weights: another probability, the same lattice verdict (the support is the same)")
+q = qz(mdoc([GZ], "z", [("1/2", "1 0"), ("1/2", "1/2r2 1/2r2")]))
+ok(q["verdict"] == "OPEN (probability 3/4)", f"a component written with r2: {q['verdict']}")
+q = qz(mdoc([dict(hrow("d", "1 1"), observable_ground="the-setup")], "d", [("1/2", "1 0"), ("1/2", "1/2r3 1/2")]))
+ok(q["verdict"] == "OPEN (probability 1/2+1/8r3)"   # 1/2 * 1/2 + 1/2 * (1/2 + 1/4 r3)
+   and True, f"an irrational probability is summed exactly: {q['verdict']}")
+# the support decides the lattice verdict: a mixture inside the claim's subspace is TRUE whatever the weights
+S3 = dict(hrow("s", "1 0 0; 0 1 0"), observable_ground="the-setup")
+q = qz(mdoc([S3], "s", [("1/4", "1 0 0"), ("3/4", "1 1 0")]))
+ok(q["verdict"].startswith("TRUE IN THE LATTICE") and q["probability"]["exact"] == "1" and q["lattice"]["knowledge_dimension"] == 2 and q["lattice"]["space_dimension"] == 3,
+   f"a mixture inside the subspace: true: {q['verdict']} {q['lattice']}")
+ok(qz(mdoc([S3], "~s", [("1/4", "1 0 0"), ("3/4", "1 1 0")]))["verdict"].startswith("FALSE IN THE LATTICE"), "and its negation false")
+q = qz(mdoc([S3], "s", [("1/4", "1 0 0"), ("3/4", "0 1 1")]))
+ok(q["verdict"] == "OPEN (probability 5/8)", f"one component leaning out: open, 1/4 + 3/4 * 1/2: {q['verdict']}")
+# a mixture of ONE component is a pure state: the same as the row that prepares it
+q = qz(mdoc([GZ], "z", [("1", "3 4")])); q0 = qz({"rows": [GZ, hrow("p", "3 4", status="verified")], "claim": "z"})
+ok(q["verdict"] == q0["verdict"] == "OPEN (probability 9/25)", f"one component of weight 1 = a prepared vector: {q['verdict']} {q0['verdict']}")
+# the kernel's own verdict needs no state
+MC = {"name": "calibrated", "means": "the detector was calibrated", "status": "verified", "ground": "log"}
+q = qz(mdoc([GZ, MC], "calibrated | z", MZ))
+ok(q["verdict"] == "EARNED" and "not used" in q["mixture"]["note"], f"a claim the kernel earns: the mixture is not used: {q['verdict']}")
+q = qz(mdoc([GZ], "z -> z", MZ))            # NOT a kernel theorem (z is dirty): earned in the context of the state, on its support
+ok(q["verdict"] == "EARNED IN CONTEXT" and q["probability"]["exact"] == "1", f"z -> z on a mixture: in context, certain: {q['verdict']}")
+# the ground: the weights and vectors are data about the preparation
+q = qz(mdoc([GZ], "z", MZ, ground=None))
+ok(q["standing"] == "on credit: the mixture (its vectors and weights) is declared, not grounded", f"a mixture with no ground is on credit: {q['standing']}")
+ok(qz(mdoc([hrow("z", "1 0")], "z", MZ))["standing"] == "on credit: the observables of ['z'] are declared, not grounded", "the judge's own component rows are not named among the declarations")
+# records: questions one after another on a mixture - linear too; and with a step between
+q = qz(mdoc([hrow("a", "1 0", 1), hrow("b", "1 1", 2)], "a & b", MZ))
+ok(q["verdict"] == "OPEN (probability 1/4)" and q["history"]["verdict"] == "undetermined", f"a record on the mixed qubit: {q['verdict']}")
+q = qz(mdoc([hrow("b", "1 0", 2)], "b", [("1/4", "1 0"), ("3/4", "1 1")], evolution=[estep(1, EH)]))
+ok(q["verdict"] == "OPEN (probability 7/8)", f"a mixture through a splitter: 1/4 * 1/2 + 3/4 * 1: {q['verdict']}")
+J.MUTANT_MIXTURE_WEIGHTS = True
+try: ok(qz(mdoc([GZ], "z", [("1/3", "1 0"), ("2/3", "1 1")]))["verdict"] == "OPEN (probability 3/4)", "SABOTAGE (every component the same weight): caught by the 2/3 test")
+finally: J.MUTANT_MIXTURE_WEIGHTS = False
+# INDEPENDENT RECOMPUTATION (numpy): rho = sum w |v><v|, P = Tr(rho * projector) for one question; for a record of two
+# questions sum w |P_b P_a v|^2
+MV = {"1 0 0": [1, 0, 0], "0 1 0": [0, 1, 0], "1 1 0": [1, 1, 0], "0 1 1": [0, 1, 1], "1 0:1 0": [1, 1j, 0], "1 2 2": [1, 2, 2], "3 0 4": [3, 0, 4], "1 -1 1": [1, -1, 1]}
+MW = [("1/2", "1/2"), ("1/3", "2/3"), ("1/5", "4/5"), ("3/8", "5/8")]; MW3 = [("1/2", "1/3", "1/6"), ("1/4", "1/4", "1/2")]
+for _ in range(100):
+    k_ = _rnd.choice((2, 3)); wts = _rnd.choice(MW if k_ == 2 else MW3); vs = [_rnd.choice(sorted(MV)) for _ in range(k_)]
+    sa, sb = (_rnd.choice(sorted(MV)) for _ in range(2)); two = _rnd.random() < .5
+    rows_ = [hrow("a", sa, 1), hrow("b", sb, 2)] if two else [hrow("a", sa)]
+    q = qz(mdoc(rows_, "a & b" if two else "a", list(zip(wts, vs))))
+    want = 0.0
+    for w_, v_ in zip(wts, vs):
+        x_ = _np.array(MV[v_], dtype=complex); x_ = x_ / _np.linalg.norm(x_)
+        x_ = _proj(MV[sa]) @ x_
+        if two: x_ = _proj(MV[sb]) @ x_
+        want += float(Fr(w_)) * float(_np.linalg.norm(x_) ** 2)
+    ex = (q["probability"] or {}).get("exact"); n_ = J.number(ex); got = float(n_) if isinstance(n_, Fr) else float(sum(n_.approx(12)) / 2)
+    ok(abs(got - want) < 1e-9, f"mixture against numpy: {wts} {vs} | {sa} | {sb} | two={two}: judge {ex}, numpy {want}")
+    ok((q["lattice"]["verdict"] == "true") == (abs(want - 1) < 1e-9) and (q["lattice"]["verdict"] == "false") == (abs(want) < 1e-9),
+       f"mixture: the lattice verdict is true exactly at probability 1 and false exactly at 0: {q['lattice']['verdict']} {want}")
+# refusals by form - none raises
+for mix_, word in (([("0", "1 0"), ("1", "0 1")], "not positive"), ([("-1/2", "1 0"), ("3/2", "0 1")], "not positive"), ([("1/2", "1 0")], "sum to 1/2"),
+                   ([("1/2", "1 0"), ("2/3", "0 1")], "sum to 7/6"), ([("half", "1 0"), ("1/2", "0 1")], "not a rational"), ([("1", "1 0; 0 1")], "ONE vector"),
+                   ([("1", "")], "ONE vector"), ([], "1 to 8"), ([("1/2", "1 0"), ("1/2", "0 1 0")], "different dimensions"), ([("1", "0 0")], "{0}"),
+                   ([("1", "1 x")], "not a number")):
+    q = qz(mdoc([GZ], "z", mix_))
+    ok(q["verdict"] == "REFUSED" and word in q["note"] and q["probability"] is None, f"mixture refused ({word}): {q.get('note')}")
+r = J.run({"rows": [GZ], "claim": "z", "state": "mixed"}); ok(r["report"]["qz"]["verdict"] == "REFUSED" and "`state`" in r["report"]["qz"]["note"], "a state that is not an object is refused")
+for extra, rows_, word in (({}, [GZ, hrow("k", "1 1", status="verified")], "settled questions ['k']"),
+                           ({}, [dict(GZ, degree="0.5")], "degree, counts or runs"), ({"confidence": "0.99"}, [dict(GZ, counts="50/100")], "degree, counts or runs"),
+                           ({"functional": "z"}, [GZ], "`functional`"), ({"history_counts": [{"claim": "z", "counts": "1/2"}]}, [dict(GZ, at=1)], "`history_counts`")):
+    q = J.run(mdoc(rows_, "z", MZ, **extra))["report"]["qz"]
+    ok(q["verdict"] == "REFUSED" and word in q["note"], f"mixture beside what it is not read with ({word}): {q.get('note')}")
+# an ORDINARY verified row beside a mixture is no knowledge about the state: read
+q = qz(mdoc([GZ, {"name": "calibrated", "means": "the detector was calibrated", "status": "verified", "ground": "log"}], "z & calibrated", MZ))
+ok(q["verdict"] == "OPEN (probability 1/2)", f"an ordinary settled row beside a mixture: {q['verdict']}")
+for name_, fn in (("qz_cert.read", _C.read), ("qz_fcert.build", _F.build), ("qz_hcert.build", _Hc.build), ("qz_scert.build", _Sc.build)):
+    try: fn(mdoc([GZ], "z", MZ)); got_ = "no refusal"
+    except Exception as e: got_ = f"{type(e).__name__}: {e}"
+    ok(got_.startswith("Refused") and "mixture" in got_, f"{name_} refuses a document with a mixture: {got_[:90]}")
 
 # 30. ERASED RECORDS (2026-11-29, queue item A2): a record kept only inside the measured system lasts until a later measurement erases it
 def irow(name, obs_, at, status="unverified", inside=True): return dict(trow(name, obs_, at, status), **({"record": "inside"} if inside else {}))

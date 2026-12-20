@@ -338,7 +338,8 @@ def from_data(terms, data, conf, cmax, cmin, exact, scalar_of):
     scalar_of(names) -> +1 / −1 when the product of these questions is that number BY ALGEBRA, else None.
     No exact value is earned from counts; an inequality with a margin wider than the interval is."""
     import stats, itertools
-    if not isinstance(data, list) or not data: raise Refused("`data` must be a list of experiments")
+    if isinstance(data, dict): return from_estimates(terms, data, conf, cmax, cmin, exact, scalar_of)
+    if not isinstance(data, list) or not data: raise Refused("`data` must be a list of experiments, or {'estimates': [...]}")
     delta = stats.confidence(conf); exps = []
     for k, e in enumerate(data):
         if not isinstance(e, dict) or not isinstance(e.get("measures"), list) or not isinstance(e.get("counts"), dict):
@@ -398,6 +399,123 @@ def from_data(terms, data, conf, cmax, cmin, exact, scalar_of):
         out["against_exact"] = {"exact": str(exact), "inside": inside,
                                 "says": ("the counts agree with the exact value of the declared questions in the settled state" if inside else
                                          "the exact value lies OUTSIDE the interval: the declared questions, the state, or the device is not as written")}
+    return out
+
+
+MUTANT_ESTIMATES_INDEPENDENT = False   # TEST-ONLY sabotage: errors without a covariance are silently taken as independent
+
+
+def estimates_interval(terms, data, conf, scalar_of):
+    """THE SAME FUNCTIONAL FROM PUBLISHED ESTIMATES (2026-12-17; Logik2, 12-09: unfolded collider results are averages
+    with errors and a covariance, not shot-by-shot counts; writing them as counts would forge the ground).
+    data: {"estimates": [{"term": "a*b", "value": "0.31", "sigma": "0.02", "ground": a witness}, ...],
+           "rule": "gaussian" | "chebyshev",  "covariance": [[...]] (optional; the order of `estimates`)}.
+    An estimate is read as the average of the product of its questions. The functional is a linear combination c·t
+    of them, so its standard deviation is sqrt(c' S c) with the covariance S; WITHOUT a covariance nothing is assumed
+    about how the errors hang together and the worst case is taken: sum |c_i|·sigma_i (it holds for every
+    correlation). The interval is k sigmas wide by the DECLARED rule (stats.k_sigma) - there is no default: a
+    Gaussian error is a premise about the publication, said by the document, not by the judge.
+    Numbers are written as text, as published; the two authorities for an error are not mixed (sigma OR covariance)."""
+    import stats
+    def num(x, what):
+        if isinstance(x, bool) or not isinstance(x, (str, int)): raise Refused(f"{what}: a number is written as text, as published: {x!r}")
+        try: return Fr(str(x).strip())
+        except (ValueError, ZeroDivisionError): raise Refused(f"{what}: not a number: {x!r}")
+    ests = data.get("estimates")
+    if not isinstance(ests, list) or not ests or len(ests) > 64: raise Refused("`data.estimates` is a list of 1 to 64 estimates")
+    rule = str(data.get("rule") or "").strip()
+    if rule not in ("gaussian", "chebyshev"):
+        raise Refused("`data.rule` must say how an error is read: `gaussian` (the publication's errors are normal - a premise) "
+                      "or `chebyshev` (no premise about the distribution; wider)")
+    delta = stats.confidence(conf); cov = data.get("covariance"); keys, vals, sigs, grounds, procs, through = [], [], [], [], [], []
+    for k, e in enumerate(ests):
+        if not isinstance(e, dict) or not isinstance(e.get("term"), str):
+            raise Refused(f"estimates[{k}]: an estimate is {{'term': 'a*b', 'value': '0.31', 'sigma': '0.02'}}")
+        ns = [t.strip() for t in e["term"].split("*")]
+        key = tuple(sorted(a for a in set(ns) if ns.count(a) % 2))
+        if not key or "" in key: raise Refused(f"estimates[{k}]: the term {e['term']!r} names no question")
+        if key in keys: raise Refused(f"estimates[{k}]: {e['term']!r} is estimated twice")
+        keys.append(key); vals.append(num(e.get("value"), f"estimates[{k}].value"))
+        if (cov is None) == (e.get("sigma") is None):
+            raise Refused(f"estimates[{k}]: an error comes from ONE authority - `sigma` on every estimate, or `data.covariance`, not both and not neither")
+        if cov is None:
+            sg = num(e["sigma"], f"estimates[{k}].sigma")
+            if sg <= 0: raise Refused(f"estimates[{k}]: sigma must be above 0 - an exact value is a row of the document, not data")
+            sigs.append(sg)
+        grounds.append(str(e.get("ground") or data.get("ground") or "").strip()); procs.append(str(e.get("procedure") or "joint").strip())
+        ob = str(e.get("obtained") or data.get("obtained") or "measured").strip()
+        if ob not in ("measured", "reconstructed"): raise Refused(f"estimates[{k}]: `obtained` is `measured` or `reconstructed`: {ob!r}")
+        th = str(e.get("through") or data.get("through") or "").strip()
+        if ob == "reconstructed" and not th:
+            raise Refused(f"estimates[{k}]: a reconstructed outcome names what it is reconstructed `through` - the premise that turns what was "
+                          "recorded into this average")
+        through.append(th if ob == "reconstructed" else "")
+    if cov is not None:
+        n = len(ests)
+        if not isinstance(cov, list) or len(cov) != n or any(not isinstance(r, list) or len(r) != n for r in cov):
+            raise Refused(f"`data.covariance` is a {n} by {n} table, in the order of `estimates`")
+        cov = [[num(x, f"covariance[{i}][{j}]") for j, x in enumerate(r)] for i, r in enumerate(cov)]
+        if any(cov[i][j] != cov[j][i] for i in range(n) for j in range(i)): raise Refused("`data.covariance` is not symmetric")
+        if any(cov[i][i] <= 0 for i in range(n)): raise Refused("`data.covariance`: a variance on the diagonal must be above 0")
+        if not stats.positive_semidefinite(cov): raise Refused("`data.covariance` is not a covariance: it gives some combination a negative variance")
+    const, coef, missing, tauto, used_terms = Fr(0), {}, [], [], []
+    for c, ns in terms:
+        odd = tuple(sorted(a for a in set(ns) if ns.count(a) % 2))
+        if not odd: const += c; continue
+        if odd not in keys: missing.append("*".join(ns)); continue
+        i = keys.index(odd); coef[i] = coef.get(i, Fr(0)) + c; used_terms.append({"term": "*".join(ns), "estimate": i})
+        if scalar_of is not None and scalar_of(ns) is not None and len(odd) >= 2 and procs[i] != "sequential": tauto.append("*".join(ns))
+    if missing: raise Refused(f"no estimate in `data` is of the terms {missing}")
+    used = sorted(i for i in coef if coef[i] != 0)
+    est = const + sum((coef[i] * vals[i] for i in used), Fr(0))
+    if cov is None:
+        sd = sum((abs(coef[i]) * sigs[i] for i in used), Fr(0))
+        if MUTANT_ESTIMATES_INDEPENDENT: sd = stats.sqrt_upper(sum(((coef[i] * sigs[i]) ** 2 for i in used), Fr(0)))
+        how = "no covariance given: the worst case over every correlation, sum |c|*sigma"
+    else:
+        var = sum((coef[i] * coef[j] * cov[i][j] for i in used for j in used), Fr(0))
+        sd = stats.sqrt_upper(var); how = "sqrt(c' S c) with the covariance given"
+    k = stats.k_sigma(rule, delta); h = k * sd; lo, hi = est - h, est + h
+    out = {"confidence": str(conf), "terms": used_terms,
+           "estimates": [{"estimate": i, "term": "*".join(keys[i]), "value": str(vals[i]), "coefficient": str(coef[i])} for i in used],
+           "estimate": _dec(est, est)[0], "sigma": _dec(sd, sd)[1], "sigmas": _dec(k, k)[1], "interval": [_dec(lo, lo)[0], _dec(hi, hi)[1]],
+           "rule": (f"{rule}: " + ("P(|X - E| >= k*sigma) <= exp(-k^2/2) for a normal X - a bound on the normal quantile, wider than the table's"
+                                  if rule == "gaussian" else "P(|X - E| >= k*sigma) <= 1/k^2 for any distribution with that sigma")
+                    + f"; the functional's sigma: {how}; rounded outward"),
+           "assumes": ("each estimate is the average of the product of its questions, unbiased, with the stated error"
+                       + ("; the errors are JOINTLY normal (each normal on its own is not enough: the sum need not be normal then)"
+                          if rule == "gaussian" else "")),
+           "exact": "no exact value is earned from estimates - only that the true value lies in the interval, at this confidence"}
+    bare = [i for i in used if not grounds[i]]
+    prem = sorted({through[i] for i in used if through[i]})
+    out["standing"] = "documented" if not bare else f"on credit: the estimates {bare} name no ground (the publication, the record)"
+    if prem:
+        # AN OUTCOME THAT WAS NOT MEASURED BUT RECONSTRUCTED (Logik2, 12-09: at a collider the spin is inferred from decay
+        # angles through quantum mechanics itself): the number is then a statement about the premise AND the state. It is
+        # said in the standing, and a verdict drawn from it holds only with that premise - which is a row of its own.
+        out["reconstructed_through"] = prem
+        out["standing"] += "; CONDITIONAL: the outcomes are reconstructed, not measured - the verdict holds only with the premise(s) " + \
+                           "; ".join(repr(t) for t in prem) + ", to be carried as a row with its own ground"
+    return out, lo, hi, tauto
+
+
+def from_estimates(terms, data, conf, cmax, cmin, exact, scalar_of):
+    """the functional from published estimates against the classical range (see estimates_interval)"""
+    out, lo, hi, tauto = estimates_interval(terms, data, conf, scalar_of)
+    at = f" AT {conf}"
+    if tauto:
+        out["tautology"] = {"terms": tauto,
+                            "why": "by algebra the product of these questions is ±1: an average of it read off one joint measurement is "
+                                   "that number whatever the state - such an estimate tests nothing (`procedure`: `sequential`)"}
+        out["verdict"] = "NOT SHOWN: " + ", ".join(tauto) + " are tautologies of a joint reading"
+    elif lo > cmax: out["verdict"] = "ABOVE THE CLASSICAL MAXIMUM" + at
+    elif hi < cmin: out["verdict"] = "BELOW THE CLASSICAL MINIMUM" + at
+    else: out["verdict"] = "NOT SHOWN" + at + ": the interval reaches into the classical range"
+    if exact is not None:
+        inside = lo <= exact <= hi
+        out["against_exact"] = {"exact": str(exact), "inside": inside,
+                                "says": ("the estimates agree with the exact value of the declared questions in the settled state" if inside else
+                                         "the exact value lies OUTSIDE the interval: the declared questions, the state, or the source is not as written")}
     return out
 
 

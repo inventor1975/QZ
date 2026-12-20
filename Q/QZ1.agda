@@ -1,104 +1,70 @@
--- Q.QZ1 — the first QZ theorem, on MO2 itself: the strict (strong Kleene) verdict is sound in the smallest quantum
--- lattice, the converse fails, and the stable reading is not the lattice's.
--- Twin of ../ZTL/lean/QZ1.lean (Logik2, 2026-11-28). MO2 is ZTL.QuantumWitness's Q (the same six elements and tables);
--- K and its lemmas are Q.QZ2's (the same tables). Lean's `decide` over Q is one Boolean table per fact, read by
--- Q.MO2's all2-sound / all3-sound and imp1 / imp2.
+-- Q.QZ1 — QZ theorem 1, on MO2, on the KERNEL'S OWN reading: what the smallest quantum lattice knows beyond the
+-- kernel's strict verdict, and where it refutes what the kernel earns only IF STABLE.
+-- Twin of ../ZTL/lean/QZ1.lean (rewritten 2026-12-13). Version 1 (2026-11-28) read the strict verdict through strong
+-- Kleene (K, from Q.QZ2); the curator (2026-11-22 "only ZTL"; 2026-12-13: Kleene is not ZTL) — both Q.QZ2 and the
+-- Kleene reading are gone. Every verdict here is ZTL.ZRead's: earnedR / refutedR (the dirty reading rd) and stableT
+-- (one value per atom, every cleaning). MO2 is Q.MO2.mo2 (ZTL.QuantumWitness's Q), the lattice reading Q.Bridge's qe.
+-- The run: a asked and answered yes (atom 0 marked T, element a), b not asked (atom 1 marked Z, element b); state a.
 module Q.QZ1 where
 
 open import Prelude.Base
-open import ZTL.QuantumWitness
-open import Q.MO2 using (all2-sound; all3-sound; imp1; imp2)
-open import Q.QZ2 using (K; kT; kF; kU; kneg; kand; kor; kneg-T; kneg-F; kand-T; kand-F; kor-T; kor-F)
+open import ZTL.Values
+open import ZTL.Formula
+open import ZTL.ZRead
+import ZTL.QuantumWitness as QW
+open import Q.Bridge using (NLat; module Bridge)
+open import Q.MO2 using (mo2)
+open Bridge mo2
 
-meet-glb : (s x y : Q) → leq s x ≡ true → leq s y ≡ true → leq s (meet x y) ≡ true
-meet-glb s x y = imp2 (leq s x) (leq s y) (leq s (meet x y))
-  (all3-sound (λ s x y → not (leq s x) || (not (leq s y) || leq s (meet x y))) refl s x y)
+mk : ℕ → V
+mk zero = T
+mk (suc _) = Z
 
-neg-meet-l : (s x y : Q) → leq s (neg x) ≡ true → leq s (neg (meet x y)) ≡ true
-neg-meet-l s x y = imp1 (leq s (neg x)) (leq s (neg (meet x y)))
-  (all3-sound (λ s x y → not (leq s (neg x)) || leq s (neg (meet x y))) refl s x y)
+val : ℕ → QW.Q
+val zero = QW.a
+val (suc _) = QW.b
 
-neg-meet-r : (s x y : Q) → leq s (neg y) ≡ true → leq s (neg (meet x y)) ≡ true
-neg-meet-r s x y = imp1 (leq s (neg y)) (leq s (neg (meet x y)))
-  (all3-sound (λ s x y → not (leq s (neg y)) || leq s (neg (meet x y))) refl s x y)
+A B : Fm
+A = atom 0
+B = atom 1
 
-join-ub-l : (s x y : Q) → leq s x ≡ true → leq s (join x y) ≡ true
-join-ub-l s x y = imp1 (leq s x) (leq s (join x y))
-  (all3-sound (λ s x y → not (leq s x) || leq s (join x y)) refl s x y)
+-- the run agrees with the state a
+run-a-yes : Agrees QW.a mk val
+run-a-yes zero = (λ _ → refl) , (λ ())
+run-a-yes (suc n) = (λ ()) , (λ ())
 
-join-ub-r : (s x y : Q) → leq s y ≡ true → leq s (join x y) ≡ true
-join-ub-r s x y = imp1 (leq s y) (leq s (join x y))
-  (all3-sound (λ s x y → not (leq s y) || leq s (join x y)) refl s x y)
+-- on MO2, the kernel's strict verdicts are the lattice's (Q.Bridge on mo2)
+strict-sound : (s : QW.Q) (v : ℕ → V) (w : ℕ → QW.Q) → Agrees s v w → (φ : Fm) →
+  (earnedR v φ → QW.leq s (qe w φ) ≡ true) × (refutedR v φ → QW.leq s (QW.neg (qe w φ)) ≡ true)
+strict-sound s v w h φ = earned-sound s v w h φ , refuted-sound s v w h φ
 
-neg-join : (s x y : Q) → leq s (neg x) ≡ true → leq s (neg y) ≡ true → leq s (neg (join x y)) ≡ true
-neg-join s x y = imp2 (leq s (neg x)) (leq s (neg y)) (leq s (neg (join x y)))
-  (all3-sound (λ s x y → not (leq s (neg x)) || (not (leq s (neg y)) || leq s (neg (join x y)))) refl s x y)
+-- in a cleaning of the run, a is true
+a-clean : (c : ℕ → Bool) → cleans mk c → c 0 ≡ true
+a-clean c hc with c 0 | hc 0
+... | true | _ = refl
+... | false | ()
 
-neg-neg : (s x : Q) → leq s x ≡ true → leq s (neg (neg x)) ≡ true
-neg-neg s x = imp1 (leq s x) (leq s (neg (neg x))) (all2-sound (λ s x → not (leq s x) || leq s (neg (neg x))) refl s x)
+-- The converse fails: the lattice refutes a ∧ b in the state a; the kernel neither earns nor refutes it.
+converse-fails : QW.leq QW.a (QW.neg (qe val (conj A B))) ≡ true × ¬ earnedR mk (conj A B) × ¬ refutedR mk (conj A B)
+converse-fails = refl , (λ ()) , (λ ())
 
-data Fm : Set where
-  A B : Fm
-  fnot : Fm → Fm
-  fand for : Fm → Fm → Fm
+stab1 : (c : ℕ → Bool) → cleans mk c → clEval c (disj (neg B) (conj A B)) ≡ true
+stab1 c hc with c 0 | a-clean c hc | c 1
+... | .true | refl | true = refl
+... | .true | refl | false = refl
 
-qe : Fm → Q
-qe A = a
-qe B = b
-qe (fnot f) = neg (qe f)
-qe (fand f g) = meet (qe f) (qe g)
-qe (for f g) = join (qe f) (qe g)
+-- Where "true in every cleaning" is not the lattice's truth.
+stable-is-not-lattice : stableT mk (disj (neg B) (conj A B)) × ¬ earnedR mk (disj (neg B) (conj A B)) ×
+  qe val (disj (neg B) (conj A B)) ≡ QW.b' × ¬ (QW.leq QW.a QW.b' ≡ true) × ¬ (QW.leq QW.a (QW.neg QW.b') ≡ true)
+stable-is-not-lattice = stab1 , (λ ()) , refl , (λ ()) , (λ ())
 
-ke : K → K → Fm → K
-ke ka kb A = ka
-ke ka kb B = kb
-ke ka kb (fnot f) = kneg (ke ka kb f)
-ke ka kb (fand f g) = kand (ke ka kb f) (ke ka kb g)
-ke ka kb (for f g) = kor (ke ka kb f) (ke ka kb g)
+stab2 : (c : ℕ → Bool) → cleans mk c → clEval c (conj (disj (conj A B) (neg B)) A) ≡ true
+stab2 c hc with c 0 | a-clean c hc | c 1
+... | .true | refl | true = refl
+... | .true | refl | false = refl
 
-Agrees : Q → K → Q → Set
-Agrees s k x = ((k ≡ kT) → leq s x ≡ true) × ((k ≡ kF) → leq s (neg x) ≡ true)
-
-strict-sound : (s : Q) (ka kb : K) → Agrees s ka a → Agrees s kb b → (f : Fm) → Agrees s (ke ka kb f) (qe f)
-strict-sound s ka kb ha hb A = ha
-strict-sound s ka kb ha hb B = hb
-strict-sound s ka kb ha hb (fnot f) =
-  (λ e → snd ih (kneg-T (ke ka kb f) e)) , (λ e → neg-neg s (qe f) (fst ih (kneg-F (ke ka kb f) e)))
-  where ih = strict-sound s ka kb ha hb f
-strict-sound s ka kb ha hb (fand f g) = tT , tF
-  where
-  ihf = strict-sound s ka kb ha hb f
-  ihg = strict-sound s ka kb ha hb g
-  tT : kand (ke ka kb f) (ke ka kb g) ≡ kT → leq s (meet (qe f) (qe g)) ≡ true
-  tT e = meet-glb s (qe f) (qe g) (fst ihf (fst (kand-T _ _ e))) (fst ihg (snd (kand-T _ _ e)))
-  tF : kand (ke ka kb f) (ke ka kb g) ≡ kF → leq s (neg (meet (qe f) (qe g))) ≡ true
-  tF e with kand-F (ke ka kb f) (ke ka kb g) e
-  ... | inl h1 = neg-meet-l s (qe f) (qe g) (snd ihf h1)
-  ... | inr h2 = neg-meet-r s (qe f) (qe g) (snd ihg h2)
-strict-sound s ka kb ha hb (for f g) = tT , tF
-  where
-  ihf = strict-sound s ka kb ha hb f
-  ihg = strict-sound s ka kb ha hb g
-  tT : kor (ke ka kb f) (ke ka kb g) ≡ kT → leq s (join (qe f) (qe g)) ≡ true
-  tT e with kor-T (ke ka kb f) (ke ka kb g) e
-  ... | inl h1 = join-ub-l s (qe f) (qe g) (fst ihf h1)
-  ... | inr h2 = join-ub-r s (qe f) (qe g) (fst ihg h2)
-  tF : kor (ke ka kb f) (ke ka kb g) ≡ kF → leq s (neg (join (qe f) (qe g))) ≡ true
-  tF e = neg-join s (qe f) (qe g) (snd ihf (fst (kor-F _ _ e))) (snd ihg (snd (kor-F _ _ e)))
-
-run-a-yes : Agrees a kT a × Agrees a kU b
-run-a-yes = ((λ _ → refl) , (λ ())) , ((λ ()) , (λ ()))
-
-converse-fails : (leq a (neg (qe (fand A B))) ≡ true) × (ke kT kU (fand A B) ≡ kU)
-converse-fails = refl , refl
-
-stable-is-not-lattice : (ke kT kT (for (fnot B) (fand A B)) ≡ kT) × (ke kT kF (for (fnot B) (fand A B)) ≡ kT)
-                      × (qe (for (fnot B) (fand A B)) ≡ b') × (leq a b' ≡ false) × (leq a (neg b') ≡ false)
-stable-is-not-lattice = refl , refl , refl , refl , refl
-
-refutedF : Fm
-refutedF = fand (for (fand A B) (fnot B)) A
-
-stable-refuted-by-lattice : (ke kT kT refutedF ≡ kT) × (ke kT kF refutedF ≡ kT) × (ke kT kU refutedF ≡ kU)
-                          × (qe refutedF ≡ bot) × (leq a (neg (qe refutedF)) ≡ true)
-stable-refuted-by-lattice = refl , refl , refl , refl , refl
+-- The lattice can REFUTE what every cleaning makes true.
+stable-refuted-by-lattice : stableT mk (conj (disj (conj A B) (neg B)) A) ×
+  ¬ earnedR mk (conj (disj (conj A B) (neg B)) A) × qe val (conj (disj (conj A B) (neg B)) A) ≡ QW.bot ×
+  QW.leq QW.a (QW.neg (qe val (conj (disj (conj A B) (neg B)) A))) ≡ true
+stable-refuted-by-lattice = stab2 , (λ ()) , refl , refl

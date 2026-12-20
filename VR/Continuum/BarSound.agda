@@ -1,4 +1,6 @@
 -- VR.Continuum.BarSound — soundness of bars, given bar induction (carried as a hypothesis): every branch meets a bar.
+-- SUPERSEDED 2026-12-17 (Logik2): soundness is free — VR.Continuum.BarFree.bar-sound-free, no hypothesis (the postulated
+-- local' was removed from VR.Topology.FormalTopology; under it BarInduction was refutable, so this held vacuously).
 -- Twin of ../VR/VRCycle/VR/Continuum/BarSound.lean.
 module VR.Continuum.BarSound where
 

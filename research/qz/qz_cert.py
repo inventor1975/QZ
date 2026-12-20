@@ -51,6 +51,11 @@ MUTANT = {}            # TEST-ONLY sabotage: "matrix" (the claim's projection), 
                        # "witness", "verdict" (another verdict), "wire" (a claim the steps did not compute)
 
 
+EVOLUTION = ("the document has `evolution`: this writer does not read it - a record with rational steps is certified by "
+             "qz_ecert.py (the pull-back checked on integers); other documents with evolution are not certified yet")
+
+MIXTURE = "the document has `state` (a mixture): the judge puts the components' answers together - not certified yet"
+
 class Refused(Exception):
     pass
 
@@ -88,6 +93,8 @@ FM = {"not": "neg", "and": "and", "or": "or", "imp": "imp", "xor": "xor", "xnor"
 
 def read(doc):
     """-> (rows by name, the claim's formula, the questions {name: (kind, spec)}); raises Refused"""
+    if doc.get("evolution") is not None: raise Refused(EVOLUTION)
+    if doc.get("state") is not None: raise Refused(MIXTURE)
     rows = {x["name"]: x for x in doc.get("rows") or [] if isinstance(x, dict) and isinstance(x.get("name"), str)}
     phi = formalize(doc["claim"])
     obs = {}
@@ -275,8 +282,10 @@ def lean_head(cert, title, imports=("QZ18", "QOF"), opens="ZNet ZRound QZ7 QZ8 Q
     return out, d, fix
 
 
-def lean(cert):
-    """the Lean file. Every number is an integer over ONE common denominator d; every check is ONE `decide +kernel`
+def lean(cert, also=()):
+    """also: more theorems of the same file, for a component of a mixture (qz_mcert.py) - "not_claim": what is known is
+    NOT below the claim; "not_neg": it is NOT below the claim's negation (each a witness of a mixture's `undetermined`).
+    the Lean file. Every number is an integer over ONE common denominator d; every check is ONE `decide +kernel`
     on integer matrices; the lemmas of QZ18 carry it to any ordered field with an inverse where 1 ≠ 0."""
     def title(d):
         t = [f"/-! THE CERTIFICATE (qz_cert.py, written with AI) of the QZ judge's lattice verdict {cert['verdict']!r}",
@@ -307,8 +316,13 @@ def lean(cert):
         w(f"  ⟨verdict_not_z {Z} h1 {AK} (is_{X} F I h1) {DK}, verdict_not_z {Z} h1 {AK} (is_{nX} F I h1) {DK}⟩")
     w("/-- the same over the kernel's rationals -/")
     w(f"theorem verdict_Q : {st('QOF.qOF', 'QZ13.qInv')} := verdict QOF.qOF QZ13.qInv (by decide +kernel)")
+    for nm in also:
+        node, what = (X, "(val F I l (Claim F I))") if nm == "not_claim" else (nX, "(val F I l (.neg (Claim F I)))")
+        w(f"/-- a witness: what is known is NOT below {'the claim' if nm == 'not_claim' else 'the negation of the claim'} -/")
+        w(f"theorem {nm} {H} : ¬ Le (matAlg F l nd) (val F I l (Know F I)) {what} := verdict_not_z {Z} h1 {AK} (is_{node} F I h1) {DK}")
     w("end Cert"); w("")
     w("#print axioms Cert.verdict"); w("#print axioms Cert.verdict_Q")
+    for nm in also: w(f"#print axioms Cert.{nm}")
     for a in cert["atoms"]: w(f"#print axioms Cert.atom_{a['node']}")
     return "\n".join(out) + "\n"
 

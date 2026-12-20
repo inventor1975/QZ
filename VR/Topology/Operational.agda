@@ -68,8 +68,6 @@ data OpCoverGen {S : Set} (op : S → Set) (le : S → S → Set) (basicCov : S 
   mem : {a : S} {U : Pred S} → op a → ((b : S) → U b → op b) → IsDescribable U → U a → OpCoverGen op le basicCov a U
   trans' : {a : S} {U V : Pred S} → OpCoverGen op le basicCov a U → ((b : S) → U b → OpCoverGen op le basicCov b V) → OpCoverGen op le basicCov a V
   ref-mono : {a b : S} {U : Pred S} → op a → op b → le a b → OpCoverGen op le basicCov b U → OpCoverGen op le basicCov a U
-  local' : {a b : S} {U : Pred S} → op a → op b → le a b → OpCoverGen op le basicCov a U → IsDescribable (below le U b) →
-           OpCoverGen op le basicCov a (below le U b)
   meet : {a : S} {U V : Pred S} → OpCoverGen op le basicCov a U → OpCoverGen op le basicCov a V → OpCoverGen op le basicCov a (commonRefinement le U V)
 
 record OperationalFormalTopology (T : FormalTopology) : Set₂ where
@@ -92,7 +90,6 @@ toCoverGen (basic _ _ _ hb) = basic hb
 toCoverGen (mem _ _ _ hm) = mem hm
 toCoverGen (trans' h₁ h₂) = trans' (toCoverGen h₁) (λ b hb → toCoverGen (h₂ b hb))
 toCoverGen (ref-mono _ _ hab h) = ref-mono hab (toCoverGen h)
-toCoverGen (local' _ _ hab h _) = local' hab (toCoverGen h)
 toCoverGen (meet h₁ h₂) = meet (toCoverGen h₁) (toCoverGen h₂)
 
 -- The induction principle of the operational cover, into any relation with the same closure properties.
@@ -101,15 +98,13 @@ toOpCov : {S : Set} {op : S → Set} {le : S → S → Set} {bc : S → Pred S �
   ({a : S} {U : Pred S} → op a → ((b : S) → U b → op b) → IsDescribable U → U a → opCov a U) →
   ({a : S} {U V : Pred S} → opCov a U → ((b : S) → U b → opCov b V) → opCov a V) →
   ({a b : S} {U : Pred S} → op a → op b → le a b → opCov b U → opCov a U) →
-  ({a b : S} {U : Pred S} → op a → op b → le a b → opCov a U → IsDescribable (below le U b) → opCov a (below le U b)) →
   ({a : S} {U V : Pred S} → opCov a U → opCov a V → opCov a (commonRefinement le U V)) →
   {a : S} {U : Pred S} → OpCoverGen op le bc a U → opCov a U
-toOpCov opCov bo mo tr rm lo me (basic ha hU dU hb) = bo ha hU dU hb
-toOpCov opCov bo mo tr rm lo me (mem ha hU dU hm) = mo ha hU dU hm
-toOpCov opCov bo mo tr rm lo me (trans' h₁ h₂) = tr (toOpCov opCov bo mo tr rm lo me h₁) (λ b hb → toOpCov opCov bo mo tr rm lo me (h₂ b hb))
-toOpCov opCov bo mo tr rm lo me (ref-mono ha hb hab h) = rm ha hb hab (toOpCov opCov bo mo tr rm lo me h)
-toOpCov opCov bo mo tr rm lo me (local' ha hb hab h dr) = lo ha hb hab (toOpCov opCov bo mo tr rm lo me h) dr
-toOpCov opCov bo mo tr rm lo me (meet h₁ h₂) = me (toOpCov opCov bo mo tr rm lo me h₁) (toOpCov opCov bo mo tr rm lo me h₂)
+toOpCov opCov bo mo tr rm me (basic ha hU dU hb) = bo ha hU dU hb
+toOpCov opCov bo mo tr rm me (mem ha hU dU hm) = mo ha hU dU hm
+toOpCov opCov bo mo tr rm me (trans' h₁ h₂) = tr (toOpCov opCov bo mo tr rm me h₁) (λ b hb → toOpCov opCov bo mo tr rm me (h₂ b hb))
+toOpCov opCov bo mo tr rm me (ref-mono ha hb hab h) = rm ha hb hab (toOpCov opCov bo mo tr rm me h)
+toOpCov opCov bo mo tr rm me (meet h₁ h₂) = me (toOpCov opCov bo mo tr rm me h₁) (toOpCov opCov bo mo tr rm me h₂)
 
 opOfPresentation : (S : Set) (le : S → S → Set) (lr : (a : S) → le a a) (lt : (a b c : S) → le a b → le b c → le a c)
   (bc : S → Pred S → Set₁) (op : S → Set) → ({a b : S} → le a b → op a → op b) →

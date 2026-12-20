@@ -273,18 +273,24 @@ vle-O-vpow2 (suc k) =
   vle-trans (vle-add-right (succ base) (vle-O-vpow2 k))
     (vle-congr (T1-vadd-comm (succ base) (vpow2 k)) refl (vle-add-right (vpow2 k) (one-le-vpow2 k)))
 
--- Every integer pair lies between −2^B and 2^B for some B.
+-- The bits COMPUTED for an integer pair a − b: O-inv (a + b) (addendum 48).
+ibits : IntExpr → ℕ
+ibits (mk a b) = O-inv (vadd a b)
+
+-- K1: −2^B ≤ e ≤ 2^B with B = ibits e found, not supplied.
+intExpr-bits : (e : IntExpr) → intLe e (pow2 (ibits e)) × intLe (ineg (pow2 (ibits e))) e
+intExpr-bits (mk a b) =
+  vle-trans (b , refl) (vle-trans hv (b , T1-vadd-comm P b)) ,
+  vle-congr (sym (vadd-zero-left b)) refl (vle-trans (a , T1-vadd-comm b a) (vle-trans hv (a , refl)))
+  where
+  P : VRObj
+  P = vpow2 (O-inv (vadd a b))
+  hv : vle (vadd a b) P
+  hv = vle-congr (O-right-inv (vadd a b)) refl (vle-O-vpow2 (O-inv (vadd a b)))
+
+-- Every integer pair lies between −2^B and 2^B for some B (a corollary of intExpr-bits).
 intExpr-bound : (e : IntExpr) → Σ ℕ (λ B → intLe e (pow2 B) × intLe (ineg (pow2 B)) e)
-intExpr-bound e with canonical-form e
-... | inl (n , hn) = O-inv n ,
-      intLe-respects (mk n base) e (pow2 (O-inv n)) (pow2 (O-inv n)) (intEq-symm e (mk n base) hn) (intEq-refl (pow2 (O-inv n)))
-        (vle-congr (O-right-inv n) (sym (vadd-zero-left _)) (vle-O-vpow2 (O-inv n))) ,
-      intLe-respects (ineg (pow2 (O-inv n))) (ineg (pow2 (O-inv n))) (mk n base) e (intEq-refl (ineg (pow2 (O-inv n)))) (intEq-symm e (mk n base) hn)
-        (vle-zero-left _)
-... | inr (n , hn) = O-inv n ,
-      intLe-respects (mk base n) e (pow2 (O-inv n)) (pow2 (O-inv n)) (intEq-symm e (mk base n) hn) (intEq-refl (pow2 (O-inv n))) (vle-zero-left _) ,
-      intLe-respects (ineg (pow2 (O-inv n))) (ineg (pow2 (O-inv n))) (mk base n) e (intEq-refl (ineg (pow2 (O-inv n)))) (intEq-symm e (mk base n) hn)
-        (vle-congr (trans (O-right-inv n) (sym (vadd-zero-left n))) refl (vle-O-vpow2 (O-inv n)))
+intExpr-bound e = ibits e , intExpr-bits e
 
 qofInt-le : (e f : IntExpr) → intLe e f → qle (qofInt e) (qofInt f)
 qofInt-le e f h = intLe-respects e (imul e oneI) f (imul f oneI) (intEq-symm (imul e oneI) e (imul-one e)) (intEq-symm (imul f oneI) f (imul-one f)) h
@@ -294,24 +300,32 @@ one-le-den x with to (intPos-iff (den x)) (den-pos x)
 ... | n , hn = intLe-respects oneI oneI (mk (succ n) base) (den x) (intEq-refl oneI) (intEq-symm (den x) (mk (succ n) base) hn)
                  (vle-congr refl (sym (vadd-zero-left (succ n))) (from vle-succ-succ-iff (vle-zero-left n)))
 
--- Every pre-rational lies between −2^B and 2^B for some B.
-qexpr-bound : (q : QExpr) → Σ ℕ (λ B → qclose q qzero (qofInt (pow2 B)))
-qexpr-bound q = B ,
+-- The bits COMPUTED for a pre-rational: those of its numerator (the denominator is ≥ 1).
+qbits : QExpr → ℕ
+qbits q = ibits (num q)
+
+-- K2: |q| ≤ 2^(qbits q).
+qexpr-bits : (q : QExpr) → qclose q qzero (qofInt (pow2 (qbits q)))
+qexpr-bits q =
   ilin env ((atom 0 , atom 2) ∷ (pmul pone (atom 2) , pmul (atom 1) (atom 2)) ∷ []) (1 ∷ 1 ∷ []) 0 0
     (pmul (padd (pmul (atom 0) pone) (pmul (pneg pzero) (atom 1))) pone) (pmul (atom 2) (pmul (atom 1) pone)) (hu , h1 , tt) refl ,
   ilin env ((pneg (atom 2) , atom 0) ∷ (pmul pone (atom 2) , pmul (atom 1) (atom 2)) ∷ []) (1 ∷ 1 ∷ []) 0 0
     (pmul (pneg (atom 2)) (pmul (atom 1) pone)) (pmul (padd (pmul (atom 0) pone) (pmul (pneg pzero) (atom 1))) pone) (hl , h1 , tt) refl
   where
   B : ℕ
-  B = fst (intExpr-bound (num q))
+  B = qbits q
   hu : intLe (num q) (pow2 B)
-  hu = fst (snd (intExpr-bound (num q)))
+  hu = fst (intExpr-bits (num q))
   hl : intLe (ineg (pow2 B)) (num q)
-  hl = snd (snd (intExpr-bound (num q)))
+  hl = snd (intExpr-bits (num q))
   h1 : intLe (imul oneI (pow2 B)) (imul (den q) (pow2 B))
   h1 = intLe-mul-right oneI (den q) (pow2 B) (pow2-pos B) (one-le-den q)
   env : ℕ → IntExpr
   env = envI (num q ∷ den q ∷ pow2 B ∷ [])
+
+-- Every pre-rational lies between −2^B and 2^B for some B (a corollary of qexpr-bits).
+qexpr-bound : (q : QExpr) → Σ ℕ (λ B → qclose q qzero (qofInt (pow2 B)))
+qexpr-bound q = qbits q , qexpr-bits q
 
 -- Every pre-real is eventually bounded by a power of two.
 rbounded : (x : RExpr) → Σ ℕ (λ B → Σ ℕ (λ N → (n : ℕ) → N ≤ n → qclose (seq x n) qzero (qofInt (pow2 B))))

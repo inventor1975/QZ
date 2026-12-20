@@ -16,7 +16,8 @@ Whether two questions can be asked together is COMPUTED from the strings, never 
   * some pair incompatible                             -> the degree is replaced by the order-only range and judged
        against `need` by the same thresholds; `independent` and `if_stable` are dropped; an "IF STABLE" disposition
        of the judge is reported as not available (the lattice can refute what every stable reading earns:
-       research/qz/QZ1.lean, stable_refuted_by_lattice). The judge's strict verdicts stand everywhere (research/qz/QZ2.lean).
+       ZTL/lean/QZ1.lean, stable_refuted_by_lattice). The judge's strict verdicts stand everywhere (ZTL/lean/QZ3.lean,
+       earned_sound and refuted_sound).
 A decided degree verdict that uses a told (unverified) degree is held ON CREDIT - here for any told degree in the
 claim, which is stricter than the kernel (it caps only what the answer rests on).
 

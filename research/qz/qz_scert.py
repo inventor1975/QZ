@@ -172,6 +172,9 @@ def combination(prev, t):
 
 def build(doc):
     """-> the certificate as data; raises Refused"""
+    if doc.get("evolution") is not None:
+        raise Refused("the document has `evolution`: not certified by this writer (the stabilizer path); a small document is qz_ecert's")
+    if doc.get("state") is not None: raise Refused("the document has `state` (a mixture): not certified yet")
     r = J.run(doc)
     if not r.get("ok"): raise Refused(f"the kernel refuses the document: {r.get('issues')}")
     qz = r["report"].get("qz") or {}

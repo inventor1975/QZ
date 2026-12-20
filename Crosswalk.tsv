@@ -543,7 +543,7 @@ VR/Apparatus/Wrapping.lean:VR.Apparatus.PredicateOperationality.identityNature	V
 VR/Topology/FormalTopology.lean:VRCycle.Topology.CoverGen.cov_refl	VR.Topology.FormalTopology.CoverGenLaws.cov-refl	ported
 VR/Topology/FormalTopology.lean:VRCycle.Topology.CoverGen.cov_trans	VR.Topology.FormalTopology.CoverGenLaws.cov-trans	ported
 VR/Topology/FormalTopology.lean:VRCycle.Topology.CoverGen.cov_ref_mono	VR.Topology.FormalTopology.CoverGenLaws.cov-ref-mono	ported
-VR/Topology/FormalTopology.lean:VRCycle.Topology.CoverGen.cov_local	VR.Topology.FormalTopology.CoverGenLaws.cov-local	ported
+VR/Topology/FormalTopology.lean:VRCycle.Topology.FormalTopology.cov_localize	VR.Topology.FormalTopology.cov-localize	ported (2026-12-17: the postulate cov_local removed in both twins — it collapsed every topology with a strict pair; locality is now this theorem, from meet)
 VR/Topology/FormalTopology.lean:VRCycle.Topology.CoverGen.cov_meet	VR.Topology.FormalTopology.CoverGenLaws.cov-meet	ported
 VR/Topology/FormalTopology.lean:VRCycle.Topology.FormalTopology.ofPresentation	VR.Topology.FormalTopology.ofPresentation	ported
 VR/Topology/FormalTopology.lean:VRCycle.Topology.Examples.Unit.formalTopology	VR.Topology.FormalTopology.unitFormalTopology	ported
@@ -5839,32 +5839,12 @@ ZEps.lean:ZEps.eps_empty_marked	ZTL.ZEps.eps-empty-marked	ported; Agda twin 28.1
 ZEps.lean:ZEps.eps_witness_denotes	ZTL.ZEps.eps-witness-denotes	ported; Agda twin 28.11
 ZEps.lean:ZEps.iota_eps_split	ZTL.ZEps.iota-eps-split	ported; Agda twin 28.11
 ZEps.lean:ZEps.eps_axiom_instance	ZTL.ZEps.eps-axiom-instance	ported; Agda twin 28.11
-QZ1.lean:QZ1.meet_glb	Q.QZ1.meet-glb	ported; Agda twin 28.11
-QZ1.lean:QZ1.neg_meet_l	Q.QZ1.neg-meet-l	ported; Agda twin 28.11
-QZ1.lean:QZ1.neg_meet_r	Q.QZ1.neg-meet-r	ported; Agda twin 28.11
-QZ1.lean:QZ1.join_ub_l	Q.QZ1.join-ub-l	ported; Agda twin 28.11
-QZ1.lean:QZ1.join_ub_r	Q.QZ1.join-ub-r	ported; Agda twin 28.11
-QZ1.lean:QZ1.neg_join	Q.QZ1.neg-join	ported; Agda twin 28.11
-QZ1.lean:QZ1.neg_neg	Q.QZ1.neg-neg	ported; Agda twin 28.11
-QZ1.lean:QZ1.kneg_T	Q.QZ1.kneg-T	ported; Agda twin 28.11
-QZ1.lean:QZ1.kneg_F	Q.QZ1.kneg-F	ported; Agda twin 28.11
-QZ1.lean:QZ1.kand_T	Q.QZ1.kand-T	ported; Agda twin 28.11
-QZ1.lean:QZ1.kand_F	Q.QZ1.kand-F	ported; Agda twin 28.11
-QZ1.lean:QZ1.kor_T	Q.QZ1.kor-T	ported; Agda twin 28.11
-QZ1.lean:QZ1.kor_F	Q.QZ1.kor-F	ported; Agda twin 28.11
-QZ1.lean:QZ1.strict_sound	Q.QZ1.strict-sound	ported; Agda twin 28.11
-QZ1.lean:QZ1.run_a_yes	Q.QZ1.run-a-yes	ported; Agda twin 28.11
-QZ1.lean:QZ1.converse_fails	Q.QZ1.converse-fails	ported; Agda twin 28.11
-QZ1.lean:QZ1.stable_is_not_lattice	Q.QZ1.stable-is-not-lattice	ported; Agda twin 28.11
-QZ1.lean:QZ1.stable_refuted_by_lattice	Q.QZ1.stable-refuted-by-lattice	ported; Agda twin 28.11
-QZ2.lean:QZ2.kneg_T	Q.QZ2.kneg-T	ported; Agda twin 28.11
-QZ2.lean:QZ2.kneg_F	Q.QZ2.kneg-F	ported; Agda twin 28.11
-QZ2.lean:QZ2.kand_T	Q.QZ2.kand-T	ported; Agda twin 28.11
-QZ2.lean:QZ2.kand_F	Q.QZ2.kand-F	ported; Agda twin 28.11
-QZ2.lean:QZ2.kor_T	Q.QZ2.kor-T	ported; Agda twin 28.11
-QZ2.lean:QZ2.kor_F	Q.QZ2.kor-F	ported; Agda twin 28.11
-QZ2.lean:QZ2.neg_join	Q.QZ2.neg-join	ported; Agda twin 28.11
-QZ2.lean:QZ2.strict_sound	Q.QZ2.strict-sound	ported; Agda twin 28.11
+QZ1.lean:QZ1.run_a_yes	Q.QZ1.run-a-yes	ported; Agda twin rewritten 13.12 on ZTL's reading (rd, stableT; Kleene removed, QZ2 deleted)
+QZ1.lean:QZ1.strict_sound	Q.QZ1.strict-sound	ported; Agda twin rewritten 13.12 on ZTL's reading (rd, stableT; Kleene removed, QZ2 deleted)
+QZ1.lean:QZ1.a_clean	Q.QZ1.a-clean	ported; Agda twin rewritten 13.12 on ZTL's reading (rd, stableT; Kleene removed, QZ2 deleted)
+QZ1.lean:QZ1.converse_fails	Q.QZ1.converse-fails	ported; Agda twin rewritten 13.12 on ZTL's reading (rd, stableT; Kleene removed, QZ2 deleted)
+QZ1.lean:QZ1.stable_is_not_lattice	Q.QZ1.stable-is-not-lattice	ported; Agda twin rewritten 13.12 on ZTL's reading (rd, stableT; Kleene removed, QZ2 deleted)
+QZ1.lean:QZ1.stable_refuted_by_lattice	Q.QZ1.stable-refuted-by-lattice	ported; Agda twin rewritten 13.12 on ZTL's reading (rd, stableT; Kleene removed, QZ2 deleted)
 ZComposition.lean:ZComposition.toBool_ofBool	ZTL.ZComposition.toBool-ofBool	ported; Agda twin 28.11
 ZComposition.lean:ZComposition.ofBool_ne_Z	ZTL.ZComposition.ofBool-ne-Z	ported; Agda twin 28.11
 ZComposition.lean:ZComposition.znot_ofBool	ZTL.ZComposition.znot-ofBool	ported; Agda twin 28.11
@@ -8003,3 +7983,1148 @@ ZFineFull.lean:ZFineFull.chsh_of_mix	Q.ZFineFull.Full.chsh-of-mix	ported; Agda t
 ZFineFull.lean:ZFineFull.zt	-	not ported: Agda uses Inv.dec through helpers on Dec
 ZFineFull.lean:ZFineFull.fine_full	Q.ZFineFull.Full.fine-full	ported; Agda twin 30.11
 ZFineFull.lean:ZFineFull.fine_full_Q	Q.ZFineFull.fine-full-Q	ported; Agda twin 30.11 (Q.RatQ.qOF, Q.QLat.qInv)
+Theoremocracy.lean:Theoremocracy.no_refutation	ZTL.Theoremocracy.no-refutation	ported
+Theoremocracy.lean:Theoremocracy.argue_the_premise	ZTL.Theoremocracy.argue-the-premise	ported
+Theoremocracy.lean:Theoremocracy.premise_left_open	ZTL.Theoremocracy.premise-left-open	ported
+QZ17N.lean:QZ17N.pr	Q.QZ17N.pr	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.odd	-	not needed: sg is defined by recursion on the index, no parity test
+QZ17N.lean:QZ17N.pr_pr	Q.QZ17N.pr-pr	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.pr_inj	Q.QZ17N.pr-inj	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.sg	Q.QZ17N.sg	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.sg_sq	Q.QZ17N.sg-sq	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.uN	Q.QZ17N.uN	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.vN	-	not needed: the inverse is written tr uN in place
+QZ17N.lean:QZ17N.Closed	Q.QZ17N.Closed	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.mul_ite	Q.QZ17N.mul-pick	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.uv_one	Q.QZ17N.uv-one	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.vu_one	Q.QZ17N.vu-one	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cstrN	Q.QZ17N.cstrN	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.ev	Q.QZ17N.ev	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.pr_ev	Q.QZ17N.pr-ev	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.pr_ev1	Q.QZ17N.pr-ev1	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cl	Q.QZ17N.cl	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cl_lt	Q.QZ17N.cl-lt	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cl_nodup	Q.QZ17N.cl-nodup	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cl_closed	Q.QZ17N.cl-closed	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cstr	Q.QZ17N.cstr	ported; Agda twin 13.12
+QZ17N.lean:QZ17N.cx_splits_iff_comm_n	Q.QZ17N.CN.cx-splits-iff-comm	ported; Agda twin 13.12
+ZCeiling.lean:ZCeiling.cg2	-	not needed (Prelude cong₂)
+ZCeiling.lean:ZCeiling.rd_rn	ZTL.ZCeiling.rd-rn	ported
+ZCeiling.lean:ZCeiling.clEval_rn	ZTL.ZCeiling.clEval-rn	ported
+ZCeiling.lean:ZCeiling.clEval_congr	ZTL.ZCeiling.clEval-congr	ported
+ZCeiling.lean:ZCeiling.rn_congr	ZTL.ZCeiling.rn-congr	ported
+ZCeiling.lean:ZCeiling.rn_rn	ZTL.ZCeiling.rn-rn	ported
+ZCeiling.lean:ZCeiling.half_dbl	ZTL.ZCeiling.half-dbl	ported
+ZCeiling.lean:ZCeiling.half_dbl1	ZTL.ZCeiling.half-dbl1	ported
+ZCeiling.lean:ZCeiling.par_dbl	ZTL.ZCeiling.par-dbl	ported
+ZCeiling.lean:ZCeiling.par_dbl1	ZTL.ZCeiling.par-dbl1	ported
+ZCeiling.lean:ZCeiling.mix_l	ZTL.ZCeiling.mix-l	ported
+ZCeiling.lean:ZCeiling.mix_r	ZTL.ZCeiling.mix-r	ported
+ZCeiling.lean:ZCeiling.back_l	ZTL.ZCeiling.back-l	ported
+ZCeiling.lean:ZCeiling.back_r	ZTL.ZCeiling.back-r	ported
+ZCeiling.lean:ZCeiling.rn_ap	ZTL.ZCeiling.rn-ap	ported
+ZCeiling.lean:ZCeiling.any2	-	not needed (Agda: or-split, anyTF reduces)
+ZCeiling.lean:ZCeiling.and3	ZTL.ZCeiling.and-split	ported
+ZCeiling.lean:ZCeiling.not_t	ZTL.ZCeiling.not-t	ported
+ZCeiling.lean:ZCeiling.comb_ok	ZTL.ZCeiling.comb-ok	ported
+ZCeiling.lean:ZCeiling.pick_ok	ZTL.ZCeiling.pick-ok	ported
+ZCeiling.lean:ZCeiling.atom_ok	ZTL.ZCeiling.atom-ok	ported
+ZCeiling.lean:ZCeiling.realize_bin	ZTL.ZCeiling.realize-bin	ported
+ZCeiling.lean:ZCeiling.realize	ZTL.ZCeiling.realize	ported
+ZCeiling.lean:ZCeiling.to_apart	ZTL.ZCeiling.to-apart	ported
+ZCeiling.lean:ZCeiling.earned_ceiling	ZTL.ZCeiling.earned-ceiling	ported
+ZCeiling.lean:ZCeiling.refuted_ceiling	ZTL.ZCeiling.refuted-ceiling	ported
+ZCeiling.lean:ZCeiling.earned_attains	ZTL.ZCeiling.earned-attains	ported
+ZCeiling.lean:ZCeiling.stable_takes_credit	ZTL.ZCeiling.stable-takes-credit	ported
+ZLiar.lean:V.liar_step_t	ZTL.ZLiar.liar-step-t	ported
+ZLiar.lean:V.liar_step_f	ZTL.ZLiar.liar-step-f	ported
+ZLiar.lean:V.liar_step_n	ZTL.ZLiar.liar-step-n	ported
+ZLiar.lean:V.liar_fixed	ZTL.ZLiar.liar-fixed	ported
+ZLiar.lean:V.liar_never_true	ZTL.ZLiar.liar-never-true	ported
+ZLiar.lean:V.liar_never_false	ZTL.ZLiar.liar-never-false	ported
+ZLiar.lean:V.truthteller_true	ZTL.ZLiar.truthteller-true	ported
+ZLiar.lean:V.truthteller_false	ZTL.ZLiar.truthteller-false	ported
+ZLiar.lean:V.strong_step_t	ZTL.ZLiar.strong-step-t	ported
+ZLiar.lean:V.strong_step_f	ZTL.ZLiar.strong-step-f	ported
+ZLiar.lean:V.strong_step_n	ZTL.ZLiar.strong-step-n	ported
+ZLiar.lean:V.strong_liar_false	ZTL.ZLiar.strong-liar-false	ported
+ZLawvere.lean:ZLawvere.lawvere	ZTL.ZLawvere.lawvere	ported
+ZLawvere.lean:ZLawvere.cantor	ZTL.ZLawvere.cantor	ported
+ZLawvere.lean:ZLawvere.ztl_table_no_fixed	ZTL.ZLawvere.ztl-table-no-fixed	ported
+ZLawvere.lean:ZLawvere.ztl_table_no_selfref	ZTL.ZLawvere.ztl-table-no-selfref	ported
+ZLawvere.lean:ZLawvere.ztl_liar_witness	ZTL.ZLawvere.ztl-liar-witness	ported
+ZLawvere.lean:ZLawvere.bool_no_selfref	ZTL.ZLawvere.bool-no-selfref	ported
+ZLawvere.lean:ZLawvere.phase_neg_fixed	ZTL.ZLawvere.phase-neg-fixed	ported
+ZLawvere.lean:ZLawvere.phase_neg_only_n	ZTL.ZLawvere.phase-neg-only-n	ported
+ZLawvere.lean:ZLawvere.liar_lands_on_n	ZTL.ZLawvere.liar-lands-on-n	ported
+QZLiar.lean:QZLiar.x_e0	Q.QZLiar.x-e0	ported
+QZLiar.lean:QZLiar.x_e1	Q.QZLiar.x-e1	ported
+QZLiar.lean:QZLiar.classical_restless	Q.QZLiar.classical-restless	ported
+QZLiar.lean:QZLiar.x_twice	Q.QZLiar.x-twice	ported
+QZLiar.lean:QZLiar.x_plus	Q.QZLiar.x-plus	ported
+QZLiar.lean:QZLiar.x_minus	Q.QZLiar.x-minus	ported
+QZLiar.lean:QZLiar.minus_phase_period	Q.QZLiar.minus-phase-period	ported
+QZLiar.lean:QZLiar.minus_state_fixed	Q.QZLiar.minus-state-fixed	ported
+QZLiar.lean:QZLiar.plus_state_fixed	Q.QZLiar.plus-state-fixed	ported
+QZLiar.lean:QZLiar.mixed_fixed	Q.QZLiar.mixed-fixed	ported
+QZLiar.lean:QZLiar.classical_state_moves	Q.QZLiar.classical-state-moves	ported
+QZCarousel.lean:QZCarousel.carousel_bits_period	Q.QZCarousel.carousel-bits-period	ported
+QZCarousel.lean:QZCarousel.carousel_bits_restless	Q.QZCarousel.carousel-bits-restless	ported
+QZCarousel.lean:QZCarousel.r_twice	Q.QZCarousel.r-twice	ported
+QZCarousel.lean:QZCarousel.r_four	Q.QZCarousel.r-four	ported
+QZCarousel.lean:QZCarousel.real_restless	Q.QZCarousel.real-restless	ported
+QZCarousel.lean:QZCarousel.r_vi	Q.QZCarousel.r-vi	ported
+QZCarousel.lean:QZCarousel.r_vmi	Q.QZCarousel.r-vmi	ported
+QZCarousel.lean:QZCarousel.i_period4	Q.QZCarousel.i-period4	ported
+QZCarousel.lean:QZCarousel.vi_state_fixed	Q.QZCarousel.vi-state-fixed	ported
+QZCarousel.lean:QZCarousel.vmi_state_fixed	Q.QZCarousel.vmi-state-fixed	ported
+QZCarousel.lean:QZCarousel.real_state_moves	Q.QZCarousel.real-state-moves	ported
+QZLoop.lean:QZLoop.map_geo	Q.QZLoop.Gen.map-geo	ported
+QZLoop.lean:QZLoop.geo_snoc	Q.QZLoop.Gen.geo-snoc	ported
+QZLoop.lean:QZLoop.loop_rests	Q.QZLoop.Gen.loop-rests	ported
+QZLoop.lean:QZLoop.loop_rests_one	Q.QZLoop.Gen.loop-rests-one	ported
+QZLoop.lean:QZLoop.classical_moves	Q.QZLoop.classical-moves	ported
+QZLoop.lean:QZLoop.liar_instance	Q.QZLoop.liar-instance	ported
+QZLoop.lean:QZLoop.carousel_instance	Q.QZLoop.carousel-instance	ported
+QZLoop.lean:QZLoop.app_nil	Q.QZLoop.app-nil	ported
+QZLoop.lean:QZLoop.app_assoc	Q.QZLoop.app-assoc	ported
+QZLoop.lean:QZLoop.rot_shift	Q.QZLoop.rot-shift	ported
+QZLoop.lean:QZLoop.rot_full	Q.QZLoop.rot-full	ported
+QZLoop.lean:QZLoop.map_app	Q.QZLoop.map-app	ported
+QZLoop.lean:QZLoop.map_rot	Q.QZLoop.map-rot	ported
+QZLoop.lean:QZLoop.map_congr'	Q.QZLoop.map-congr'	ported
+QZLoop.lean:QZLoop.map_map'	Q.QZLoop.map-map'	ported
+QZLoop.lean:QZLoop.iter_eq	Q.QZLoop.iter-eq	ported
+QZLoop.lean:QZLoop.iter_scale	Q.QZLoop.Conv.iter-scale	ported
+QZLoop.lean:QZLoop.phase_is_root	Q.QZLoop.Conv.phase-is-root	ported
+QZLoop.lean:QZLoop.phase_is_root_cancel	Q.QZLoop.Conv.phase-is-root-cancel	ported
+QZLoop.lean:QZLoop.p4_one	Q.QZLoop.p4-one	ported
+QZLoop.lean:QZLoop.p4_assoc	Q.QZLoop.p4-assoc	ported
+QZLoop.lean:QZLoop.p4_cancel	Q.QZLoop.p4-cancel	ported
+QZLoop.lean:QZLoop.cube_root_one	Q.QZLoop.cube-root-one	ported
+QZLoop.lean:QZLoop.p4_three_loop	Q.QZLoop.p4-three-loop	ported
+QZLoop.lean:QZLoop.w_primitive3	Q.QZLoop.w-primitive3	ported
+QZLoop.lean:QZLoop.z6_primitive6	Q.QZLoop.z6-primitive6	ported
+QZLoop.lean:QZLoop.loop3_instance	Q.QZLoop.loop3-instance	ported
+QZLoop.lean:QZLoop.loop6_instance	Q.QZLoop.loop6-instance	ported
+QZLoop.lean:QZLoop.odd_no_fixed	Q.QZLoop.odd-no-fixed	ported
+QZLoop.lean:QZLoop.orb6_cycle	Q.QZLoop.orb6-cycle	ported
+QZLoop.lean:QZLoop.orb6_double	Q.QZLoop.orb6-double	ported
+QZLoop.lean:QZLoop.orb6_no_shorter	Q.QZLoop.orb6-no-shorter	ported
+ZLiarDirty.lean:ZLiarDirty.liar_dirty	ZTL.ZLiarDirty.liar-dirty	ported
+ZLiarDirty.lean:ZLiarDirty.teller_not_dirty	ZTL.ZLiarDirty.teller-not-dirty	ported
+ZLiarDirty.lean:ZLiarDirty.strong_not_dirty	ZTL.ZLiarDirty.strong-not-dirty	ported
+ZLiarDirty.lean:ZLiarDirty.liar_reads_both	ZTL.ZLiarDirty.liar-reads-both	ported
+ZLiarDirty.lean:ZLiarDirty.liar_reads_are_Z	ZTL.ZLiarDirty.liar-reads-are-Z	ported
+ZLiarDirty.lean:ZLiarDirty.liar_not_Z_in_table	ZTL.ZLiarDirty.liar-not-Z-in-table	ported
+QZInfinity.lean:QZInfinity.sumTo_congr	Q.QZInfinity.sumTo-congr	ported
+QZInfinity.lean:QZInfinity.add4	Prelude.NatRing.interchange	ported (Prelude)
+QZInfinity.lean:QZInfinity.sumTo_add	Q.QZInfinity.sumTo-add	ported
+QZInfinity.lean:QZInfinity.sumTo_zeros	Q.QZInfinity.sumTo-zeros	ported
+QZInfinity.lean:QZInfinity.sumTo_swap	Q.QZInfinity.sumTo-swap	ported
+QZInfinity.lean:QZInfinity.trace_swap	Q.QZInfinity.trace-swap	ported
+QZInfinity.lean:QZInfinity.tr_add	Q.QZInfinity.tr-add	ported
+QZInfinity.lean:QZInfinity.tr_com	Q.QZInfinity.tr-com	ported
+QZInfinity.lean:QZInfinity.tr_diag	Q.QZInfinity.tr-diag	ported
+QZInfinity.lean:QZInfinity.eq_add_self	Q.QZInfinity.eq-add-self	ported
+QZInfinity.lean:QZInfinity.const_sum_zero	Q.QZInfinity.const-sum-zero	ported
+QZInfinity.lean:QZInfinity.no_finite_commutator	Q.QZInfinity.no-finite-commutator	ported
+QZInfinity.lean:QZInfinity.heisenberg_int	Q.QZInfinity.heisenberg-int	ported
+QZInfinity.lean:QZInfinity.heisenberg_no_finite	Q.QZInfinity.heisenberg-no-finite	ported
+QZInfinity.lean:QZInfinity.heisenberg_zero_ok	Q.QZInfinity.heisenberg-zero-ok	ported
+QZInfinity.lean:QZInfinity.weyl_exact	Q.QZInfinity.weyl-exact	ported
+QZInfinity.lean:QZInfinity.cut_lt	Q.QZInfinity.cut-lt	ported
+QZInfinity.lean:QZInfinity.cut_ge	Q.QZInfinity.cut-self	ported (only the instance k = n, which is all the edge needs)
+QZInfinity.lean:QZInfinity.weyl_cut_inside	Q.QZInfinity.weyl-cut-inside	ported
+QZInfinity.lean:QZInfinity.weyl_cut_edge	Q.QZInfinity.weyl-cut-edge	ported
+QZInfinity.lean:QZInfinity.weyl_one_level	Q.QZInfinity.weyl-one-level	ported
+QZInfinity.lean:QZInfinity.hotel_back_up	Q.QZInfinity.hotel-back-up	ported
+QZInfinity.lean:QZInfinity.hotel_up_back_zero	Q.QZInfinity.hotel-up-back-zero	ported
+QZInfinity.lean:QZInfinity.hotel_up_back_pos	Q.QZInfinity.hotel-up-back-pos	ported
+QZInfinity.lean:QZInfinity.hotel_cut_inside	Q.QZInfinity.hotel-cut-inside	ported
+QZInfinity.lean:QZInfinity.hotel_cut_edge	Q.QZInfinity.hotel-cut-edge	ported
+QZInfinity.lean:QZInfinity.infinite_hotel	Q.QZInfinity.infinite-hotel	ported
+QZInfinity.lean:QZInfinity.finite_hotel	Q.QZInfinity.finite-hotel	ported
+QZInfinity.lean:QZInfinity.hotel_needs_infinity	Q.QZInfinity.hotel-needs-infinity	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.Fm.ex	VR.Sets.Naive.Mirimanoff.ex	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.DescB	VR.Sets.Naive.Mirimanoff.DescB	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.Desc	VR.Sets.Naive.Mirimanoff.Desc	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.WFb	VR.Sets.Naive.Mirimanoff.WFb	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.W	VR.Sets.Naive.Mirimanoff.W	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.E0	VR.Sets.Naive.Mirimanoff.E0	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.YR	VR.Sets.Naive.Mirimanoff.YR	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.W_cl	VR.Sets.Naive.Mirimanoff.W-cl	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.S_cl	VR.Sets.Naive.Mirimanoff.S-cl	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.E0_cl	VR.Sets.Naive.Mirimanoff.E0-cl	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.YR_cl	VR.Sets.Naive.Mirimanoff.YR-cl	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.A1	VR.Sets.Naive.Mirimanoff.A1	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.WF_inst	VR.Sets.Naive.Mirimanoff.WF-inst	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.A1_inst	VR.Sets.Naive.Mirimanoff.A1-inst	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.DescB_inst	VR.Sets.Naive.Mirimanoff.DescB-inst	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.meet_inst	VR.Sets.Naive.Mirimanoff.meet-inst	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_mem	VR.Sets.Naive.Mirimanoff.Steps.pmem	ported (formulas explicit)
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_negT	VR.Sets.Naive.Mirimanoff.Steps.pnegT	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_negF	VR.Sets.Naive.Mirimanoff.Steps.pnegF	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_andT	VR.Sets.Naive.Mirimanoff.Steps.pandT	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_andF	VR.Sets.Naive.Mirimanoff.Steps.pandF	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_allT	VR.Sets.Naive.Mirimanoff.Steps.pallT	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_allF	VR.Sets.Naive.Mirimanoff.Steps.pallF	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_impT	VR.Sets.Naive.Mirimanoff.Steps.pimpT	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_impF	VR.Sets.Naive.Mirimanoff.Steps.pimpF	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_exT	VR.Sets.Naive.Mirimanoff.Steps.pexT	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_exF	VR.Sets.Naive.Mirimanoff.Steps.pexF	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_inW	VR.Sets.Naive.Mirimanoff.Steps.pmem	merged (pmem at WFb)
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.P_inS	VR.Sets.Naive.Mirimanoff.Steps.pmem	merged (pmem at x0∈x0)
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.inW_kills	VR.Sets.Naive.Mirimanoff.Steps.inW-kills	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.mirimanoff_paradox	VR.Sets.Naive.Mirimanoff.mirimanoff-paradox	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.empty_in_W_paradox	VR.Sets.Naive.Mirimanoff.empty-in-W-paradox	ported
+VR/SetsNaive/Mirimanoff.lean:VRCycle.SetsNaive.mirimanoff_summary	VR.Sets.Naive.Mirimanoff.mirimanoff-summary	ported (×₁)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Principle	VR.Sets.Naive.Generation.Principle	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Jump	VR.Sets.Naive.Generation.GJump	ported (renamed (Ground.Jump))
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Mem	VR.Sets.Naive.Generation.GMem	ported (renamed)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.mem_fix	VR.Sets.Naive.Generation.General.gmem-fix	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.consistent	VR.Sets.Naive.Generation.General.gconsistent	ported (renamed)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Fix	VR.Sets.Naive.Generation.General.GFix	ported (Set₁)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Fix.least	VR.Sets.Naive.Generation.General.gleast	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.mem_least	VR.Sets.Naive.Generation.General.gmem-least	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.absolute	VR.Sets.Naive.Generation.General.gabsolute	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.whole_induction	VR.Sets.Naive.Generation.General.whole-induction	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Pred	VR.Sets.Naive.Generation.General.Pred	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Free	VR.Sets.Naive.Generation.General.Free	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.clean	VR.Sets.Naive.Generation.General.clean	ported (Acc local (no Prelude Acc))
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.ActTree	VR.Sets.Naive.Generation.ActTree	ported (e → emp)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.NumG	VR.Sets.Naive.Generation.NumG	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.num_free	VR.Sets.Naive.Generation.num-free	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.acc_all	VR.Sets.Naive.Generation.acc-all	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.numerals_clean	VR.Sets.Naive.Generation.numerals-clean	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.two_in	VR.Sets.Naive.Generation.two-in	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.junk_out	VR.Sets.Naive.Generation.junk-out	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.LoopCarrier	VR.Sets.Naive.Generation.LoopCarrier	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.loopStep	VR.Sets.Naive.Generation.loopStep	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.LoopG	VR.Sets.Naive.Generation.LoopG	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.loop_aux	VR.Sets.Naive.Generation.loop-aux	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.loop_quarantine	VR.Sets.Naive.Generation.loop-quarantine	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.loop_free	VR.Sets.Naive.Generation.loop-free	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.given_not_acc	VR.Sets.Naive.Generation.given-not-acc	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.MemS	VR.Sets.Naive.Generation.MemS	ported (constructors s-prefixed)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.memS_given	VR.Sets.Naive.Generation.memS-given	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.given_ne_start	VR.Sets.Naive.Generation.given-ne-start	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.pred_given	VR.Sets.Naive.Generation.pred-given	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.memS_fix	VR.Sets.Naive.Generation.sto/sfrom	ported (split)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.memS_cons	VR.Sets.Naive.Generation.memS-cons	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.Fix.seeded	VR.Sets.Naive.Generation.seeded	ported
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.loop_underdetermined	VR.Sets.Naive.Generation.loop-underdetermined	ported (Σ₁/Lift₁)
+VR/SetsNaive/Generation.lean:VRCycle.SetsNaive.Gen.act_vs_description	VR.Sets.Naive.Generation.act-vs-description	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.PrincipleN	VR.Continuum.ByActs.PrincipleN	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.JumpN	VR.Continuum.ByActs.JumpN	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.MemN	VR.Continuum.ByActs.MemN	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.memN_fix	VR.Continuum.ByActs.GeneralN.memN-fix	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.consistentN	VR.Continuum.ByActs.GeneralN.consistentN	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.FixN	VR.Continuum.ByActs.GeneralN.FixN	ported (Set₁)
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.memN_least	VR.Continuum.ByActs.GeneralN.memN-least	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.absoluteN	VR.Continuum.ByActs.GeneralN.absoluteN	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.PredN	VR.Continuum.ByActs.GeneralN.PredN	ported (∃ as Σ)
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.FreeN	VR.Continuum.ByActs.GeneralN.FreeN	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.cleanN	VR.Continuum.ByActs.GeneralN.cleanN	ported (AccN local)
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.bit	VR.Continuum.ByActs.bit	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.NodeG	VR.Continuum.ByActs.NodeG	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.node_free	VR.Continuum.ByActs.node-free	ported (inj via projection left)
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.acc_node	VR.Continuum.ByActs.acc-node	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.nodes_clean	VR.Continuum.ByActs.nodes-clean	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.snocAct	VR.Continuum.ByActs.snocAct	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.enc	VR.Continuum.ByActs.enc	ported (local foldl)
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.foldl_mem	VR.Continuum.ByActs.foldl-mem	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.every_record_made	VR.Continuum.ByActs.every-record-made	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.foldl_snoc	VR.Continuum.ByActs.foldl-snoc	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.member_is_record	VR.Continuum.ByActs.member-is-record	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.node_iff	VR.Continuum.ByActs.node-iff	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.branch_stage_made	VR.Continuum.ByActs.branch-stage-made	ported
+VR/Continuum/ByActs.lean:VRCycle.Continuum.ByActs.continuum_by_acts	VR.Continuum.ByActs.continuum-by-acts	ported
+VR/Numbers/RealsComplete.lean:VR.Numbers.rc_qeps_anti	VR.Numbers.RealsComplete.rc-qeps-anti	ported
+VR/Numbers/RealsComplete.lean:VR.Numbers.rc_three_eps	VR.Numbers.RealsComplete.rc-three-eps	ported (Farkas certificate)
+VR/Numbers/RealsComplete.lean:VR.Numbers.rc_le_add_two	VR.Numbers.RealsComplete.s≤s (s≤s _)	ported (inlined)
+VR/Numbers/RealsComplete.lean:VR.Numbers.RCauchySeq	VR.Numbers.RealsComplete.RCauchySeq	ported
+VR/Numbers/RealsComplete.lean:VR.Numbers.RCauchySeq.ν_le	VR.Numbers.RealsComplete.Lim.ν-le	ported
+VR/Numbers/RealsComplete.lean:VR.Numbers.RCauchySeq.lim	VR.Numbers.RealsComplete.Lim.lim	ported (lim-seq + lim-cauchy)
+VR/Numbers/RealsComplete.lean:VR.Numbers.RCauchySeq.IsLim	VR.Numbers.RealsComplete.Lim.IsLim	ported (∃ as Σ)
+VR/Numbers/RealsComplete.lean:VR.Numbers.RCauchySeq.lim_isLim	VR.Numbers.RealsComplete.Lim.lim-isLim	ported
+VR/Numbers/RealsComplete.lean:VR.Numbers.RCauchySeq.lim_unique	VR.Numbers.RealsComplete.Lim.lim-unique	ported
+VR/Numbers/RealsComplete.lean:VR.Numbers.reals_complete	VR.Numbers.RealsComplete.reals-complete	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.CExpr	VR.Numbers.ComplexOp.CExpr	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cEq	VR.Numbers.ComplexOp.cEq	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cEq_refl	VR.Numbers.ComplexOp.cEq-refl	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cEq_symm	VR.Numbers.ComplexOp.cEq-symm	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cEq_trans	VR.Numbers.ComplexOp.cEq-trans	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxzero	VR.Numbers.ComplexOp.czero	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxone	VR.Numbers.ComplexOp.cone	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.ci	VR.Numbers.ComplexOp.ci	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cofR	VR.Numbers.ComplexOp.cofR	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxadd	VR.Numbers.ComplexOp.cadd	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cneg	VR.Numbers.ComplexOp.cneg	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul	VR.Numbers.ComplexOp.cmul	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxconj	VR.Numbers.ComplexOp.cconj	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cnormSq	VR.Numbers.ComplexOp.cnormSq	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxadd_respects	VR.Numbers.ComplexOp.cadd-respects	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cneg_respects	VR.Numbers.ComplexOp.cneg-respects	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul_respects	VR.Numbers.ComplexOp.cmul-respects	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxadd_comm	VR.Numbers.ComplexOp.cadd-comm	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxadd_assoc	VR.Numbers.ComplexOp.cadd-assoc	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxzero_add	VR.Numbers.ComplexOp.czero-add	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxadd_neg	VR.Numbers.ComplexOp.cadd-neg	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul_comm	VR.Numbers.ComplexOp.cmul-comm	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul_assoc	VR.Numbers.ComplexOp.cmul-assoc	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxone_mul	VR.Numbers.ComplexOp.cone-mul	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul_add	VR.Numbers.ComplexOp.cmul-add	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.ci_sq	VR.Numbers.ComplexOp.ci-sq	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul_cxconj	VR.Numbers.ComplexOp.cmul-cconj	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cinv	VR.Numbers.ComplexOp.cinv	ported
+VR/Numbers/ComplexOp.lean:VR.Numbers.cxmul_cinv	VR.Numbers.ComplexOp.cmul-cinv	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit	VR.Numbers.RealsOmniscience.hit	ported (pick/step helpers)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_succ_some	VR.Numbers.RealsOmniscience.hit-succ-some	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_mono	VR.Numbers.RealsOmniscience.hit-mono	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_spec	VR.Numbers.RealsOmniscience.hit-spec	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_at_true	VR.Numbers.RealsOmniscience.hit-at-true	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_none_false	VR.Numbers.RealsOmniscience.hit-none-false	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_unique	VR.Numbers.RealsOmniscience.hit-unique	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.hit_none_of_all	VR.Numbers.RealsOmniscience.hit-none-of-all	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xseq	VR.Numbers.RealsOmniscience.val ∘ hit	ported (inlined)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xseq_some	VR.Numbers.RealsOmniscience.cong val	ported (inlined)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xseq_none	VR.Numbers.RealsOmniscience.cong val	ported (inlined)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.close_zero_eps	VR.Numbers.RealsOmniscience.close-zero-eps	ported (Farkas)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.close_eps_zero	VR.Numbers.RealsOmniscience.qclose-symm ∘ close-zero-eps	ported (inlined)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.k_le_of_none_some	VR.Numbers.RealsOmniscience.k-le-of-none-some	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xr	VR.Numbers.RealsOmniscience.xr	ported (cauchy-aux)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xr_upper_kills	VR.Numbers.RealsOmniscience.xr-upper-kills	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xr_zero_iff	VR.Numbers.RealsOmniscience.xr-zero-to / xr-zero-from	ported (↔ split)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.xr_pos_found	VR.Numbers.RealsOmniscience.xr-pos-found	ported (pos-aux)
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.wlpo_of_zero_test	VR.Numbers.RealsOmniscience.wlpo-of-zero-test	ported
+VR/Numbers/RealsOmniscience.lean:VR.Numbers.lpo_of_sign_test	VR.Numbers.RealsOmniscience.lpo-of-sign-test	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM	VR.Numbers.RealsUncountable.—	ported (Agda: any ℕ → RExpr (modulus is data); STRONGER)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.ix	VR.Numbers.RealsUncountable.ix	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.ix_ge	VR.Numbers.RealsUncountable.ix-ge	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.nextA	VR.Numbers.RealsUncountable.nextA	ported (opaque)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.nextA_cases	VR.Numbers.RealsUncountable.nextA-cases	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.apx	VR.Numbers.RealsUncountable.Diag.apx	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.a	VR.Numbers.RealsUncountable.Diag.a	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.step_le	VR.Numbers.RealsUncountable.Diag.step-le	ported (via step-gen)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.nest	VR.Numbers.RealsUncountable.Diag.nest	ported (by distance)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.close_in	VR.Numbers.RealsUncountable.Diag.close-in	ported (Farkas)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.lim	VR.Numbers.RealsUncountable.Diag.lim	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.lim_unit	VR.Numbers.RealsUncountable.Diag.lim-unit	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.RSeqM.lim_apart	VR.Numbers.RealsUncountable.Diag.lim-apart	ported (via apart-gen)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.not_rEq_of_rapart	VR.Numbers.RealsUncountable.not-rEq-of-rapart	ported
+VR/Numbers/RealsUncountable.lean:VR.Numbers.reals_not_enumerable	VR.Numbers.RealsUncountable.reals-not-enumerable	ported (over every sequence)
+VR/Numbers/RealsUncountable.lean:VR.Numbers.no_list_covers	VR.Numbers.RealsUncountable.no-list-covers	ported (over every sequence)
+VR/Numbers/RealsIVT.lean:VR.Numbers.inUnit	VR.Numbers.RealsIVT.inUnit	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun	VR.Numbers.RealsIVT.UCFun	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.onR	VR.Numbers.RealsIVT.UC.onR	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.stp	VR.Numbers.RealsIVT.UC.stp	ported (pickP)
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.stp_cases	VR.Numbers.RealsIVT.UC.step-cases	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.bis	VR.Numbers.RealsIVT.UC.bis	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.lo	VR.Numbers.RealsIVT.UC.lo	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.hi	VR.Numbers.RealsIVT.UC.hi	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.step_le	VR.Numbers.RealsIVT.UC.step-le	ported (via step-gen)
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.nest	VR.Numbers.RealsIVT.UC.nest	ported (by distance)
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.close_in	VR.Numbers.RealsIVT.UC.close-in	ported (Farkas)
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.root	VR.Numbers.RealsIVT.UC.root	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.lo_unit	VR.Numbers.RealsIVT.UC.lo-unit	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.inv	VR.Numbers.RealsIVT.UC.inv	ported (via inv-gen)
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.hi_unit	VR.Numbers.RealsIVT.UC.hi-unit	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.UCFun.root_zero	VR.Numbers.RealsIVT.UC.root-zero	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.ivt	VR.Numbers.RealsIVT.ivt	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.halfShift	VR.Numbers.RealsIVT.halfShift	ported
+VR/Numbers/RealsIVT.lean:VR.Numbers.halfShift_root	VR.Numbers.RealsIVT.halfShift-root	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.qmx	VR.Numbers.RealsMax.qmx	ported (pickP)
+VR/Numbers/RealsMax.lean:VR.Numbers.qmx_cases	VR.Numbers.RealsMax.qmx-cases	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.qmx_ge_l	VR.Numbers.RealsMax.qmx-ge-l	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.qmx_ge_r	VR.Numbers.RealsMax.qmx-ge-r	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.qmx_le	VR.Numbers.RealsMax.qmx-le	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.Box	VR.Numbers.RealsMax.Box	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.In	VR.Numbers.RealsMax.In	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.in_unit	VR.Numbers.RealsMax.in-unit	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.box_left	VR.Numbers.RealsMax.box-left	ported (Farkas)
+VR/Numbers/RealsMax.lean:VR.Numbers.box_right	VR.Numbers.RealsMax.box-right	ported (Farkas)
+VR/Numbers/RealsMax.lean:VR.Numbers.in_left	VR.Numbers.RealsMax.in-left	ported (Farkas)
+VR/Numbers/RealsMax.lean:VR.Numbers.in_right	VR.Numbers.RealsMax.in-right	ported (Farkas)
+VR/Numbers/RealsMax.lean:VR.Numbers.in_lo	VR.Numbers.RealsMax.in-lo	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.in_hi	VR.Numbers.RealsMax.in-hi	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.T	VR.Numbers.RealsMax.MX.T	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.near	VR.Numbers.RealsMax.MX.near	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.bound	VR.Numbers.RealsMax.MX.bound	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.cover	VR.Numbers.RealsMax.MX.cover	ported (via cover-split)
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.ends	VR.Numbers.RealsMax.MX.ends	ported (shift-gen on generic atoms)
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.mono	VR.Numbers.RealsMax.MX.mono	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.down	VR.Numbers.RealsMax.MX.down	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.attained	VR.Numbers.RealsMax.MX.attained	ported (via attS)
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.box0	VR.Numbers.RealsMax.box0	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.sup	VR.Numbers.RealsMax.MX.sup	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.sup_upper	VR.Numbers.RealsMax.MX.sup-upper	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.UCFun.sup_approached	VR.Numbers.RealsMax.MX.sup-approached	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.max_exists	VR.Numbers.RealsMax.max-exists	ported
+VR/Numbers/RealsMax.lean:VR.Numbers.halfShift_max	VR.Numbers.RealsMax.halfShift-max	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.Lip1	VR.Numbers.RealsAttain.Lip1	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_const	VR.Numbers.RealsAttain.lip1-const	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_sub_r	VR.Numbers.RealsAttain.lip1-sub-r	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_sub_l	VR.Numbers.RealsAttain.lip1-sub-l	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_neg	VR.Numbers.RealsAttain.lip1-neg	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.nle_flip	VR.Numbers.RealsAttain.nle-flip	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.close_qmx	VR.Numbers.RealsAttain.close-qmx	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_qmx	VR.Numbers.RealsAttain.lip1-qmx	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_comp	VR.Numbers.RealsAttain.lip1-comp	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.qmn	VR.Numbers.RealsAttain.qmn	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.qmn_le_l	VR.Numbers.RealsAttain.qmn-le-l	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.qmn_le_r	VR.Numbers.RealsAttain.qmn-le-r	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.qmn_ge	VR.Numbers.RealsAttain.qmn-ge	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_qmn	VR.Numbers.RealsAttain.lip1-qmn	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lo	VR.Numbers.RealsAttain.lo	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.hi	VR.Numbers.RealsAttain.hi	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.tent	VR.Numbers.RealsAttain.tent	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.term	VR.Numbers.RealsAttain.term	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.cmax	VR.Numbers.RealsAttain.cmax	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.term_t	VR.Numbers.RealsAttain.term-t	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.term_f	-	not needed (sel false reduces)
+VR/Numbers/RealsAttain.lean:VR.Numbers.tent_eq	-	not needed (tent is not irreducible in Agda)
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_tent	VR.Numbers.RealsAttain.lip1-tent	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_term	VR.Numbers.RealsAttain.lip1-term	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_cmax	VR.Numbers.RealsAttain.lip1-cmax	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.tent_nonneg	VR.Numbers.RealsAttain.tent-nonneg	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.term_nonneg	VR.Numbers.RealsAttain.sel-nonneg	CHANGED (on sel)
+VR/Numbers/RealsAttain.lean:VR.Numbers.cmax_nonneg	VR.Numbers.RealsAttain.cmax-nonneg	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.fuel	VR.Numbers.RealsAttain.fuel	CHANGED (bound of intExpr-bound, not O_inv)
+VR/Numbers/RealsAttain.lean:VR.Numbers.den_le_fuel	VR.Numbers.RealsAttain.den-le-fuel	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.pow2_mono	VR.Numbers.RealsAttain.pow2-mono	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.pow2_two	VR.Numbers.RealsAttain.four	CHANGED (intLe, as used)
+VR/Numbers/RealsAttain.lean:VR.Numbers.past_fuel	VR.Numbers.RealsAttain.past-fuel	ported (Dec helper past-go)
+VR/Numbers/RealsAttain.lean:VR.Numbers.mn_nonpos_past	VR.Numbers.RealsAttain.mn-past-aux	CHANGED (case argument)
+VR/Numbers/RealsAttain.lean:VR.Numbers.qmx_zero_nonpos	VR.Numbers.RealsAttain.zero-aux	CHANGED (Case argument)
+VR/Numbers/RealsAttain.lean:VR.Numbers.qmx_zero_nonpos'	VR.Numbers.RealsAttain.zero-aux	CHANGED (Case argument)
+VR/Numbers/RealsAttain.lean:VR.Numbers.tent_zero_past	VR.Numbers.RealsAttain.tent-zero-past	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.term_zero_past	VR.Numbers.RealsAttain.sel-zero	CHANGED (on sel)
+VR/Numbers/RealsAttain.lean:VR.Numbers.cmax_stable	VR.Numbers.RealsAttain.cmax-stable	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.add_comm'	VR.Numbers.RealsAttain.plus-comm	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.clu	VR.Numbers.RealsAttain.clu	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.lip1_clu	VR.Numbers.RealsAttain.lip1-clu	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.tent_le	VR.Numbers.RealsAttain.tent-le	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.term_le	VR.Numbers.RealsAttain.term-le	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.cmax_le	VR.Numbers.RealsAttain.cmax-le	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.clu_le	VR.Numbers.RealsAttain.clu-le	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.cmax_ge_at	VR.Numbers.RealsAttain.cmax-ge-at	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.clu_ge	VR.Numbers.RealsAttain.clu-ge	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.clu_none	VR.Numbers.RealsAttain.clu-none	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.qeps_le_3	VR.Numbers.RealsAttain.qeps-le-3	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.clu_near_half	VR.Numbers.RealsAttain.clu-near-half	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.hv	VR.Numbers.RealsAttain.hv	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.hump	VR.Numbers.RealsAttain.hump	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.pk	VR.Numbers.RealsAttain.pk	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.tent_peak	VR.Numbers.RealsAttain.tent-peak	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.pk_unit	VR.Numbers.RealsAttain.pk-unit	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.peak_l	VR.Numbers.RealsAttain.peak-l	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.peak_r	VR.Numbers.RealsAttain.peak-r	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.pkr_unit	VR.Numbers.RealsAttain.pkr-unit	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.LLPO	VR.Numbers.RealsAttain.LLPO	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.no_dom	VR.Numbers.RealsAttain.no-dom	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.llpo_of_dominate	VR.Numbers.RealsAttain.llpo-of-dominate	ported (module LL; zero passed as a variable)
+VR/Numbers/RealsAttain.lean:VR.Numbers.llpo_of_attain	VR.Numbers.RealsAttain.llpo-of-attain	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.LLPO1	VR.Numbers.RealsAttain.LLPO1	CHANGED (odd place suc (n + n))
+VR/Numbers/RealsAttain.lean:VR.Numbers.il	VR.Numbers.RealsAttain.il	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.dbl_succ	VR.Numbers.RealsAttain.dbl-suc	CHANGED (suc (suc (n + n)))
+VR/Numbers/RealsAttain.lean:VR.Numbers.il_even	VR.Numbers.RealsAttain.il-even	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.il_odd	VR.Numbers.RealsAttain.il-odd	CHANGED (odd place suc (n + n))
+VR/Numbers/RealsAttain.lean:VR.Numbers.noneBefore	VR.Numbers.RealsAttain.noneBefore	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.first	VR.Numbers.RealsAttain.first	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.first_s	VR.Numbers.RealsAttain.first-s	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.first_nb	VR.Numbers.RealsAttain.first-nb	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.nb_false_of_lt	VR.Numbers.RealsAttain.nb-false-of-lt	ported (helper nb-lt-aux)
+VR/Numbers/RealsAttain.lean:VR.Numbers.nb_false_ex	VR.Numbers.RealsAttain.nb-false-ex	ported (mutual with nb-go)
+VR/Numbers/RealsAttain.lean:VR.Numbers.ex_first	VR.Numbers.RealsAttain.ex-first	ported (mutual with ex-go)
+VR/Numbers/RealsAttain.lean:VR.Numbers.first_unique	VR.Numbers.RealsAttain.first-unique	ported (via cmp)
+VR/Numbers/RealsAttain.lean:VR.Numbers.parity	VR.Numbers.RealsAttain.parity	CHANGED (odd form suc (i + i))
+VR/Numbers/RealsAttain.lean:VR.Numbers.even_ne_odd	VR.Numbers.RealsAttain.even-ne-odd	CHANGED (odd form suc (n + n))
+VR/Numbers/RealsAttain.lean:VR.Numbers.allz	VR.Numbers.RealsAttain.all-false	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.llpo_of_llpo1	VR.Numbers.RealsAttain.llpo-of-llpo1	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.llpo1_of_llpo	VR.Numbers.RealsAttain.llpo1-of-llpo	ported
+VR/Numbers/RealsAttain.lean:VR.Numbers.llpo1_of_attain	VR.Numbers.RealsAttain.llpo1-of-attain	ported
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.R	VR.Numbers.RealsIntegral.MI.R	ported
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.halves	VR.Numbers.RealsIntegral.wide	ported (generic atoms)
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.band	VR.Numbers.RealsIntegral.MI.band	ported (via band-lo/band-hi)
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.flat	VR.Numbers.RealsIntegral.MI.flat	ported (via close-box)
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.halvesK	VR.Numbers.RealsIntegral.wide	ported (generic atoms)
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.refine	VR.Numbers.RealsIntegral.MI.refine	ported (via base-gen/step-gen)
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.one_eps	VR.Numbers.RealsIntegral.MI.e-one	ported
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.integral	VR.Numbers.RealsIntegral.MI.integral	ported
+VR/Numbers/RealsIntegral.lean:VR.Numbers.UCFun.integral_bounds	VR.Numbers.RealsIntegral.MI.integral-bounds	ported (via unit-gen)
+VR/Numbers/RealsIntegral.lean:VR.Numbers.constF	VR.Numbers.RealsIntegral.constF	ported
+VR/Numbers/RealsIntegral.lean:VR.Numbers.integral_const	VR.Numbers.RealsIntegral.integral-const	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.add	VR.Numbers.RealsIntegralLaws.add	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.neg	VR.Numbers.RealsIntegralLaws.neg	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.R_add	VR.Numbers.RealsIntegralLaws.R-add	ported (via dist/swap4)
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.R_neg	VR.Numbers.RealsIntegralLaws.R-neg	ported (via neg-mul/neg-add)
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.integral_add	VR.Numbers.RealsIntegralLaws.integral-add	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.integral_neg	VR.Numbers.RealsIntegralLaws.integral-neg	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.small_eps	VR.Numbers.RealsIntegralLaws.small	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.boxIntegral	VR.Numbers.RealsIntegralLaws.BX.boxIntegral	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.boxIntegral_top	VR.Numbers.RealsIntegralLaws.integral (definitional)	ported (boxIntegral 0 0 is integral by definition)
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.boxIntegral_split	VR.Numbers.RealsIntegralLaws.BX.boxIntegral-split	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.integral_halves	VR.Numbers.RealsIntegralLaws.BX.integral-halves	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.R_mono	VR.Numbers.RealsIntegralLaws.R-mono	ported
+VR/Numbers/RealsIntegralLaws.lean:VR.Numbers.UCFun.integral_mono	VR.Numbers.RealsIntegralLaws.integral-mono	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl	VR.Numbers.RealsIntegralUpTo.wcl	ported (pickP)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.not_le_flip	VR.Numbers.RealsIntegralUpTo.flip-le (RealsUncountable)	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_cases	VR.Numbers.RealsIntegralUpTo.wcl-cases	ported (via wc-out/wc-lift/wc-in)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_nonneg	VR.Numbers.RealsIntegralUpTo.wcl-nonneg	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_le	VR.Numbers.RealsIntegralUpTo.wcl-le	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_left	VR.Numbers.RealsIntegralUpTo.wcl-left	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_full	VR.Numbers.RealsIntegralUpTo.wcl-full	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_mid	VR.Numbers.RealsIntegralUpTo.wcl-mid	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.wcl_add	VR.Numbers.RealsIntegralUpTo.wcl-add	ported (via Split)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.W	VR.Numbers.RealsIntegralUpTo.W	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.W_add	VR.Numbers.RealsIntegralUpTo.W-add	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.I	VR.Numbers.RealsIntegralUpTo.UT.I	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.cW_split	VR.Numbers.RealsIntegralUpTo.cW-split	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.bandC	VR.Numbers.RealsIntegralUpTo.UT.bandC	ported (via sum-lo/sum-hi)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.refineC	VR.Numbers.RealsIntegralUpTo.UT.refineC	ported (via base-gen/step-gen2)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.small_W	VR.Numbers.RealsIntegralUpTo.UT.up-step	ported (inlined)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.upTo	VR.Numbers.RealsIntegralUpTo.UT.upTo	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.W_one	VR.Numbers.RealsIntegralUpTo.wcl-full	ported (inlined)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.W_zero	VR.Numbers.RealsIntegralUpTo.wcl-left	ported (inlined)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.I_one	VR.Numbers.RealsIntegralUpTo.UT.I-one	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.I_zero	VR.Numbers.RealsIntegralUpTo.UT.I-zero	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.upTo_one	VR.Numbers.RealsIntegralUpTo.UT.upTo-one	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.upTo_zero	VR.Numbers.RealsIntegralUpTo.UT.upTo-zero	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.W_top	VR.Numbers.RealsIntegralUpTo.UT.W-top	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.upTo_bounds	VR.Numbers.RealsIntegralUpTo.UT.upTo-bounds	ported (via bnd-gen)
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.upTo_const	VR.Numbers.RealsIntegralUpTo.upTo-const	ported
+VR/Numbers/RealsFTC.lean:VR.Numbers.wcl_mono	VR.Numbers.RealsFTC.wcl-mono	ported (via mono-c/mono-gen)
+VR/Numbers/RealsFTC.lean:VR.Numbers.wcl_same	VR.Numbers.RealsFTC.FT.leaf-same	ported (inlined via wcl-left/wcl-full)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.leafD	VR.Numbers.RealsFTC.FT.leaf-y	ported (via leaf-x/same-gen/mid-gen)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.bandD	VR.Numbers.RealsFTC.FT.bandD	ported (via stepD-lo/stepD-hi)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.diff_band	VR.Numbers.RealsFTC.FT.diff-band	ported (via root-gen)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.near_x	VR.Numbers.RealsFTC.FT.near-x	ported (via close-in/band-of-close)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.ftc_seq	VR.Numbers.RealsFTC.FT.ftc-seq	ported
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.ftc	VR.Numbers.RealsFTC.FT.ftc	ported (via real-lo/real-hi)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.near_y	VR.Numbers.RealsFTC.FT.near-y	ported (via close-in-left/band-of-close)
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.ftc_seq_left	VR.Numbers.RealsFTC.FT.ftc-seq-left	ported
+VR/Numbers/RealsFTC.lean:VR.Numbers.UCFun.ftc_left	VR.Numbers.RealsFTC.FT.ftc-left	ported (via real-lo/real-hi)
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.UCFun.Antideriv	VR.Numbers.RealsNewtonLeibniz.Antideriv	ported
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.UCFun.g_resp	VR.Numbers.RealsNewtonLeibniz.NL.g-resp	ported (via resp-gen/sub-zero)
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.UCFun.chord	VR.Numbers.RealsNewtonLeibniz.NL.chord	ported (via leaf-gen/step-nl)
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.UCFun.newton_leibniz	VR.Numbers.RealsNewtonLeibniz.NL.newton-leibniz	ported (via root-nl)
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.idF	VR.Numbers.RealsNewtonLeibniz.idF	ported
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.halfSq	VR.Numbers.RealsNewtonLeibniz.halfSq	ported
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.halfSq_antideriv	VR.Numbers.RealsNewtonLeibniz.halfSq-antideriv	ported (via half-gen)
+VR/Numbers/RealsNewtonLeibniz.lean:VR.Numbers.integral_id	VR.Numbers.RealsNewtonLeibniz.integral-id	ported
+VR/Numbers/RealsBrouwer.lean:VR.Numbers.UCFun.shift	VR.Numbers.RealsBrouwer.shift	ported
+VR/Numbers/RealsBrouwer.lean:VR.Numbers.UCFun.brouwer	VR.Numbers.RealsBrouwer.brouwer	ported
+VR/Numbers/RealsBrouwer.lean:VR.Numbers.halfBack	VR.Numbers.RealsBrouwer.halfBack	ported
+VR/Numbers/RealsBrouwer.lean:VR.Numbers.halfBack_fixed	VR.Numbers.RealsBrouwer.halfBack-fixed	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.between	VR.Numbers.RealsBetween.BT.between	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.between_add	VR.Numbers.RealsBetween.BT.between-add	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.near_a	VR.Numbers.RealsBetween.BT.near-a	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.between_band	VR.Numbers.RealsBetween.BT.between-band	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.between_const	VR.Numbers.RealsBetween.between-const	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.I_add	VR.Numbers.RealsBetween.I-add	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.I_neg	VR.Numbers.RealsBetween.I-neg	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.upTo_add	VR.Numbers.RealsBetween.upTo-add	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.upTo_neg	VR.Numbers.RealsBetween.upTo-neg	ported
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.between_fadd	VR.Numbers.RealsBetween.between-fadd	ported (top level, not in module BT)
+VR/Numbers/RealsBetween.lean:VR.Numbers.UCFun.between_neg	VR.Numbers.RealsBetween.between-neg	ported (top level, not in module BT)
+VR/Numbers/RealsDeriv.lean:VR.Numbers.UCFun.antideriv_add	VR.Numbers.RealsDeriv.antideriv-add	ported
+VR/Numbers/RealsDeriv.lean:VR.Numbers.UCFun.antideriv_neg	VR.Numbers.RealsDeriv.antideriv-neg	ported
+VR/Numbers/RealsDeriv.lean:VR.Numbers.antideriv_linear	VR.Numbers.RealsDeriv.antideriv-linear	ported
+VR/Numbers/RealsDeriv.lean:VR.Numbers.increment_unique	VR.Numbers.RealsDeriv.increment-unique	ported
+VR/Numbers/RealsNLUpTo.lean:VR.Numbers.UCFun.chordC	VR.Numbers.RealsNLUpTo.NLC.chordC	ported (via step-c/root-c/diff-c/zero-c)
+VR/Numbers/RealsNLUpTo.lean:VR.Numbers.UCFun.nl_upTo	VR.Numbers.RealsNLUpTo.NLC.nl-upTo	ported (via step-c/root-c/diff-c/zero-c)
+VR/Numbers/RealsNLUpTo.lean:VR.Numbers.UCFun.nl_between	VR.Numbers.RealsNLUpTo.NLC.nl-between	ported (via step-c/root-c/diff-c/zero-c)
+VR/Numbers/RealsNLUpTo.lean:VR.Numbers.const_of_zero_deriv	VR.Numbers.RealsNLUpTo.const-of-zero-deriv	ported (via step-c/root-c/diff-c/zero-c)
+VR/Numbers/RealsArch.lean:VR.Numbers.qle_zero_of_eps	VR.Numbers.RealsArch.qle-zero-of-eps	ported (ilin certificate; decidable num ≤ 0)
+VR/Numbers/RealsArch.lean:VR.Numbers.qEq_of_close	VR.Numbers.RealsArch.qEq-of-close	ported (via le-of-sub-nonpos/flip-close)
+VR/Numbers/RealsArch.lean:VR.Numbers.qEq_of_rEq_rofQ	VR.Numbers.RealsArch.qEq-of-rEq-rofQ	ported
+VR/Numbers/RealsArch.lean:VR.Numbers.const_of_zero_deriv_q	VR.Numbers.RealsArch.const-of-zero-deriv-q	ported
+ZLPStrict.lean:ZLP.wsum_pos	ZTL.ZLPStrict.wsum-pos	ported (helper prods-nonneg); Agda twin 17.12
+ZLPStrict.lean:ZLP.infeasible_strict_sound	ZTL.ZLPStrict.infeasible-strict-sound	ported; Agda twin 17.12
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 VR/Numbers/RealsChain.lean:VR.Numbers.hasDeriv_centre	VR.Numbers.RealsProduct.centre	ported (reused: centre on values)
+VR/Numbers/RealsChain.lean:VR.Numbers.hasDeriv_lip	VR.Numbers.RealsProduct.size	ported (reused: size on values)
+VR/Numbers/RealsChain.lean:VR.Numbers.lip_small	VR.Numbers.RealsChain.lip-small	ported
+VR/Numbers/RealsChain.lean:VR.Numbers.chain_outer	VR.Numbers.RealsChain.chain-outer	ported (two orders by qle-total)
+VR/Numbers/RealsChain.lean:VR.Numbers.chain_rule	VR.Numbers.RealsChain.chain-rule	ported (final step: opaque atoms + qring identity)
+ZExpDeriv.lean:ZExpDeriv.inUnit	VR.Numbers.RealsIVT.inUnit	CHANGED: Lean defines it locally (ZTL builds VR from its own copy); Agda uses VR's, the same definition
+ZExpDeriv.lean:ZExpDeriv.unit_close	VR.Numbers.ZExpDeriv.unit-close	ported
+ZExpDeriv.lean:ZExpDeriv.exp_deriv_lo	VR.Numbers.ZExpDeriv.exp-deriv-lo	ported
+ZExpDeriv.lean:ZExpDeriv.exp_deriv	VR.Numbers.ZExpDeriv.exp-deriv	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qabs	VR.Numbers.RealsMetric.qabs	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qabs_respects	VR.Numbers.RealsMetric.qabs-respects	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qabs_neg	VR.Numbers.RealsMetric.qabs-neg	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qabs_add	VR.Numbers.RealsMetric.qabs-add	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qabs_close	VR.Numbers.RealsMetric.qabs-close	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qabs_zero_of	VR.Numbers.RealsMetric.qabs-zero-of	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.zero_of_qabs	VR.Numbers.RealsMetric.zero-of-qabs	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.rabs	VR.Numbers.RealsMetric.rabs	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.rle_of_seq_le	VR.Numbers.RealsMetric.rle-of-seq-le	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.rle_half	VR.Numbers.RealsMetric.rle-half	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.MetricOp	VR.Numbers.RealsMetric.MetricOp	ported (record in Set₁)
+VR/Numbers/RealsMetric.lean:VR.Numbers.MetricOp.eqv	VR.Numbers.RealsMetric.eqv	ported (module over M)
+VR/Numbers/RealsMetric.lean:VR.Numbers.MetricOp.d_nonneg	VR.Numbers.RealsMetric.d-nonneg	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.MetricOp.eqv_trans	VR.Numbers.RealsMetric.eqv-trans	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.MetricOp.d_respects_l	VR.Numbers.RealsMetric.d-respects-l	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qMetric	VR.Numbers.RealsMetric.qMetric	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.qMetric_eqv_iff	VR.Numbers.RealsMetric.qMetric-eqv-to / qMetric-eqv-from	ported (↔ as two functions)
+VR/Numbers/RealsMetric.lean:VR.Numbers.rMetric	VR.Numbers.RealsMetric.rMetric	ported
+VR/Numbers/RealsMetric.lean:VR.Numbers.rMetric_eqv_iff	VR.Numbers.RealsMetric.rMetric-eqv-to / rMetric-eqv-from	ported (↔ as two functions)
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rle_rofQ	VR.Numbers.RealsMetricLim.rle-rofQ	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rzero_le_eps	VR.Numbers.RealsMetricLim.rzero-le-eps	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rle_add_q	VR.Numbers.RealsMetricLim.rle-add-q	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rEq_zero_of_small	VR.Numbers.RealsMetricLim.rEq-zero-of-small	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rle_two_halves	VR.Numbers.RealsMetricLim.rle-two-halves	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.sub	VR.Numbers.RealsMetricLim.sub	ported (Σ in place of Subtype)
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.IsLim	VR.Numbers.RealsMetricLim.MLim	CHANGED name (RealsComplete has its own IsLim)
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.IsCauchy	VR.Numbers.RealsMetricLim.MCauchy	CHANGED name
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.lim_unique	VR.Numbers.RealsMetricLim.lim-unique	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.cauchy_of_lim	VR.Numbers.RealsMetricLim.cauchy-of-lim	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.UC	VR.Numbers.RealsMetricLim.UC	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.UC.comp	VR.Numbers.RealsMetricLim.UC-comp	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.UC.respects	VR.Numbers.RealsMetricLim.UC-respects	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.MetricOp.UC.cauchy	VR.Numbers.RealsMetricLim.UC-cauchy	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.unitQ	VR.Numbers.RealsMetricLim.unitQ	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rcauchyOfMetric	VR.Numbers.RealsMetricLim.rcauchy-of-metric	ported
+VR/Numbers/RealsMetricLim.lean:VR.Numbers.rMetric_complete	VR.Numbers.RealsMetricLim.rMetric-complete	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.RCauchySeq.lim_hmod	VR.Numbers.RealsBanach.lim-hmod	CHANGED: in Agda lim-cauchy is already a Σ, so lim-hmod is its second component
+VR/Numbers/RealsBanach.lean:VR.Numbers.rMetric_isLim_of	VR.Numbers.RealsBanach.rMetric-isLim-of	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.RMod	VR.Numbers.RealsBanach.RMod	ported (field seq renamed mseq: RExpr's seq is open)
+VR/Numbers/RealsBanach.lean:VR.Numbers.RMod.toR	VR.Numbers.RealsBanach.toR	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.RMod.ofQ	VR.Numbers.RealsBanach.RMod-ofQ	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.rModMetric	VR.Numbers.RealsBanach.rModMetric	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.Complete	VR.Numbers.RealsBanach.Complete	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.rmodSeq	VR.Numbers.RealsBanach.rmod-seq	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.rMod_complete	VR.Numbers.RealsBanach.rMod-complete	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.rle_half_of	VR.Numbers.RealsBanach.rle-half-of	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.le_ex'	VR.Numbers.ZExp.le-ex	reused
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.Contr	VR.Numbers.RealsBanach.Contr	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.iter	VR.Numbers.RealsBanach.iter	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.eps_P_split	VR.Numbers.RealsBanach.eps-P-split	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.iter_step	VR.Numbers.RealsBanach.iter-step	ported (module over M f hf x0 P p0 h0)
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.iter_tail	VR.Numbers.RealsBanach.iter-tail	ported (index n + m, +-suc)
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.zero_of_le_half	VR.Numbers.RealsBanach.zero-of-le-half	ported
+VR/Numbers/RealsBanach.lean:VR.Numbers.MetricOp.banach	VR.Numbers.RealsBanach.banach	ported (modulus ss k + E = k + 2 + E)
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.qmx_close	VR.Numbers.RealsMetricProd.qmx-close	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.rmx	VR.Numbers.RealsMetricProd.rmx	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.rmx_respects	VR.Numbers.RealsMetricProd.rmx-respects	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.rmx_zero	VR.Numbers.RealsMetricProd.rmx-zero	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.rle_rmx_l	VR.Numbers.RealsMetricProd.rle-rmx-l	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.rle_rmx_r	VR.Numbers.RealsMetricProd.rle-rmx-r	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.rmx_le_add	VR.Numbers.RealsMetricProd.rmx-le-add	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.prod	VR.Numbers.RealsMetricProd.prod	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.prod_eqv_iff	VR.Numbers.RealsMetricProd.prod-eqv-to / prod-eqv-from	ported (↔ as two functions)
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.UC_fst	VR.Numbers.RealsMetricProd.UC-fst	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.UC_snd	VR.Numbers.RealsMetricProd.UC-snd	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.Lip	VR.Numbers.RealsMetricProd.Lip	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.rle_scale	VR.Numbers.RealsMetricProd.rle-scale	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.Lip.uc	VR.Numbers.RealsMetricProd.Lip-uc	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.rmul_mono_l	VR.Numbers.RealsMetricProd.rmul-mono-l	ported
+VR/Numbers/RealsMetricProd.lean:VR.Numbers.MetricOp.Lip.comp	VR.Numbers.RealsMetricProd.Lip-comp	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.cpow	VR.Numbers.RealsBanachGen.cpow	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.cpow_nonneg	VR.Numbers.RealsBanachGen.cpow-nonneg	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.fiter	VR.Numbers.RealsBanachGen.fiter	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.fiter_comm	VR.Numbers.RealsBanachGen.fiter-comm	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.Lip.id	VR.Numbers.RealsBanachGen.Lip-id	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.Lip.fiter	VR.Numbers.RealsBanachGen.Lip-fiter	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.contr_of_lip	VR.Numbers.RealsBanachGen.contr-of-lip	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.Lip.respects	VR.Numbers.RealsBanachGen.Lip-respects	ported
+VR/Numbers/RealsBanachGen.lean:VR.Numbers.MetricOp.banach_gen	VR.Numbers.RealsBanachGen.banach-gen	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.nmul	VR.Numbers.RealsBanachLt.nmul	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.tp	VR.Numbers.RealsBanachLt.tp	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.nmul_add	VR.Numbers.RealsBanachLt.nmul-add	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.nmul_lin	VR.Numbers.RealsBanachLt.nmul-lin	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.nmul_respects	VR.Numbers.RealsBanachLt.nmul-respects	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.nmul_nonneg	VR.Numbers.RealsBanachLt.nmul-nonneg	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.nmul_tp	VR.Numbers.RealsBanachLt.nmul-tp	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.cpow_mono	VR.Numbers.RealsBanachLt.cpow-mono	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.cpow_le_one	VR.Numbers.RealsBanachLt.cpow-le-one	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.cpow_mul	VR.Numbers.RealsBanachLt.cpow-mul	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.bernoulli	VR.Numbers.RealsBanachLt.bernoulli	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.half_pow	VR.Numbers.RealsBanachLt.half-pow	ported
+VR/Numbers/RealsBanachLt.lean:VR.Numbers.MetricOp.banach_lt	VR.Numbers.RealsBanachLt.banach-lt	ported
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.radd_le_add	VR.Numbers.RealsMetricBalls.radd-le-add	ported
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballLe	VR.Numbers.RealsMetricBalls.ballLe	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballLe_refl	VR.Numbers.RealsMetricBalls.ballLe-refl	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballLe_trans	VR.Numbers.RealsMetricBalls.ballLe-trans	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballLt	VR.Numbers.RealsMetricBalls.ballLt	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballLe_of_lt	VR.Numbers.RealsMetricBalls.ballLe-of-lt	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballCov	VR.Numbers.RealsMetricBalls.ballCov	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballTop	VR.Numbers.RealsMetricBalls.ballTop	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ball_shrink	VR.Numbers.RealsMetricBalls.ball-shrink	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.ballLe_respects	VR.Numbers.RealsMetricBalls.ballLe-respects	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.cov_round	VR.Numbers.RealsMetricBalls.cov-round	ported (module over M)
+VR/Numbers/RealsMetricBalls.lean:VR.Numbers.MetricOp.cov_radius	VR.Numbers.RealsMetricBalls.cov-radius	ported (module over M)
+VR/Continuum/BarFree.lean:VRCycle.Continuum.le_ex_nat	VR.Continuum.BarFree.le-ex'	ported
+VR/Continuum/BarFree.lean:VRCycle.Continuum.Branch.length_take	VR.Continuum.BarFree.length-take	ported
+VR/Continuum/BarFree.lean:VRCycle.Continuum.Branch.take_prefix	VR.Continuum.BarFree.take-prefix	ported
+VR/Continuum/BarFree.lean:VRCycle.Continuum.append_eq_left	VR.Continuum.BarFree.append-eq-left	ported
+VR/Continuum/BarFree.lean:VRCycle.Continuum.through_prefix	VR.Continuum.BarFree.through-prefix	ported
+VR/Continuum/BarFree.lean:VRCycle.Continuum.cov_sound_free	VR.Continuum.BarFree.cov-sound-free	ported
+VR/Continuum/BarFree.lean:VRCycle.Continuum.bar_sound_free	VR.Continuum.BarFree.bar-sound-free	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.rle_self_add	VR.Numbers.RealsMetricCont.rle-self-add	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ballLe_point	VR.Numbers.RealsMetricCont.ballLe-point	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ball_transfer	VR.Numbers.RealsMetricCont.ball-transfer	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.radius_le	VR.Numbers.RealsMetricCont.radius-le	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.fine_cover	VR.Numbers.RealsMetricCont.fine-cover	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ucRel	VR.Numbers.RealsMetricCont.ucRel	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ucRel_shrink	VR.Numbers.RealsMetricCont.ucRel-shrink	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ucRel_mono	VR.Numbers.RealsMetricCont.ucRel-mono	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.rel_center	VR.Numbers.RealsMetricCont.rel-center	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.room_split	VR.Numbers.RealsMetricCont.room-split	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ucContinuous	VR.Numbers.RealsMetricCont.ucContinuous	ported
+VR/Numbers/RealsMetricCont.lean:VR.Numbers.MetricOp.ucPreservesCov	VR.Numbers.RealsMetricCont.uc-preserves-cov	ported (by pattern matching on the derivation; Pre named)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.IsPoint	VR.Numbers.RealsMetricPoints.IsPoint	ported (record in Set₁)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.ptOf	VR.Numbers.RealsMetricPoints.ptOf	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.ptOf_self	VR.Numbers.RealsMetricPoints.ptOf-self	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.ptOf_up	VR.Numbers.RealsMetricPoints.ptOf-up	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.center_below	VR.Numbers.RealsMetricPoints.center-below	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.ptOf_down	VR.Numbers.RealsMetricPoints.ptOf-down	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.ptOf_split	VR.Numbers.RealsMetricPoints.ptOf-split	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.MetricOp.ptOf_isPoint	VR.Numbers.RealsMetricPoints.ptOf-isPoint	ported (module over M x)
+VR/Numbers/RealsMetricPoints.lean:VR.Numbers.ballTop_nondegenerate	VR.Numbers.RealsMetricPoints.ballTop-nondegenerate	ported
+QZ30.lean:QZ30.ip_mv_tr	Q.QZ30.ip-mv-tr	ported; Agda twin 17.12
+QZ30.lean:QZ30.pull	Q.QZ30.pull	ported
+QZ30.lean:QZ30.push_append	Q.QZ30.push-append	ported
+QZ30.lean:QZ30.mv_back	Q.QZ30.mv-back	ported
+QZ30.lean:QZ30.push_pull	Q.QZ30.push-pull	ported
+QZ30.lean:QZ30.weight_evolve	Q.QZ30.weight-evolve	ported
+ZExpNatCert.lean:ZExpNatCert.ivexp	VR.Numbers.ZExpNatCert.ivexp	CHANGED: a record Tri (ts, ta, tq) in place of the nested pair (no tuple to infer)
+ZExpNatCert.lean:ZExpNatCert.ivexp_inv	VR.Numbers.ZExpNatCert.ivexp-s	CHANGED: split into ivexp-q (q > 0), ivexp-a (the next term), ivexp-s (the sum)
+ZExpNatCert.lean:ZExpNatCert.S_le_rexp	VR.Numbers.ZExpNatCert.S-le-rexp	ported
+ZExpNatCert.lean:ZExpNatCert.quantile_sound	VR.Numbers.ZExpNatCert.quantile-sound	ported
+ZExpNatCert.lean:ZExpNatCert.xr	VR.Numbers.ZExpNatCert.xr	ported
+ZExpNatCert.lean:ZExpNatCert.rle_rofQ'	VR.Numbers.RealsMetricLim.rle-rofQ	not needed (imported)
+QZ31.lean:QZ31.Cx	Q.QZ31.Cx	CHANGED (a pair α × α, not a structure)
+QZ31.lean:QZ31.pt	Q.QZ31.pt	ported
+QZ31.lean:QZ31.form	Q.QZ31.form	ported
+QZ31.lean:QZ31.prod	Q.QZ31.prod	ported
+QZ31.lean:QZ31.mix	Q.QZ31.mix	CHANGED (a term is a record Term (wt, va, vb'), not a tuple)
+QZ31.lean:QZ31.CEq	Q.QZ31.cadd	not needed (≡ on pairs over OF directly)
+QZ31.lean:QZ31.s22_congr	Q.QZ31.s22-congr	CHANGED (B2 i witnesses instead of i < 2)
+QZ31.lean:QZ31.term_fact	Q.QZ31.term-fact	ported
+QZ31.lean:QZ31.sum_fact	Q.QZ31.sum-fact	ported
+QZ31.lean:QZ31.form_pt_prod	Q.QZ31.form-pt-prod	ported
+QZ31.lean:QZ31.form_add	Q.QZ31.form-add	ported
+QZ31.lean:QZ31.form_smul	Q.QZ31.form-smul	ported
+QZ31.lean:QZ31.form_zero	Q.QZ31.form-zero	ported
+QZ31.lean:QZ31.bell_value	Q.QZ31.bell-value	ported
+QZ31.lean:QZ31.peres	Q.QZ31.peres	ported
+QZ31.lean:QZ31.Same	Q.QZ31.Same	CHANGED (B2 i witnesses instead of i < 2)
+QZ31.lean:QZ31.bell_entangled	Q.QZ31.bell-entangled	ported
+QZ32.lean:QZ32.twoPow	Q.QZ32.twoPow	ported
+QZ32.lean:QZ32.twoPow_congr	—	not ported (cong suffices)
+QZ32.lean:QZ32.trc_assoc	Q.QZ32.Q32.trc-assoc	ported
+QZ32.lean:QZ32.start_eq	Q.QZ32.Q32.start-eq	ported
+QZ32.lean:QZ32.half_eq	Q.QZ32.Q32.half-eq	ported
+QZ32.lean:QZ32.dbl_z	Q.QZ32.Q32.dbl-z	ported
+QZ32.lean:QZ32.keep_eq	Q.QZ32.Q32.keep-eq	ported
+QZ32.lean:QZ32.zero_eq	Q.QZ32.Q32.zero-eq	ported
+QZ32.lean:QZ32.Chain	Q.QZ32.Q32.Chain	CHANGED (data in Set, not an inductive Prop)
+QZ32.lean:QZ32.chain_eq	Q.QZ32.Q32.chain-eq	ported
+QZ32.lean:QZ32.Dead	Q.QZ32.Q32.Dead	CHANGED (data in Set, not an inductive Prop)
+QZ32.lean:QZ32.dead_eq	Q.QZ32.Q32.dead-eq	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.smul	VR.Numbers.RealsIntegralSmul.smul	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.R_scale	VR.Numbers.RealsIntegralSmul.R-scale	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.I_scale	VR.Numbers.RealsIntegralSmul.I-scale	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.smul_f	VR.Numbers.RealsIntegralSmul.smul-f	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.integral_smul	VR.Numbers.RealsIntegralSmul.integral-smul	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.upTo_smul	VR.Numbers.RealsIntegralSmul.upTo-smul	ported
+VR/Numbers/RealsIntegralSmul.lean:VR.Numbers.UCFun.between_smul	VR.Numbers.RealsIntegralSmul.between-smul	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.pow2_succ_ge	VR.Numbers.RealsProductUC.pow2-succ-ge	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.qeps_le_one	VR.Numbers.RealsProductUC.qeps-le-one	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.UCFun.mul	VR.Numbers.RealsProductUC.mul	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.ofDeriv	VR.Numbers.RealsProductUC.ofDeriv	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.prodDeriv	VR.Numbers.RealsProductUC.PD.prodDeriv	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.prodDeriv_f	VR.Numbers.RealsProductUC.PD.prodDeriv-f	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.prodDeriv_antideriv	VR.Numbers.RealsProductUC.PD.prodDeriv-antideriv	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.split_of_sum	VR.Numbers.RealsProductUC.split-of-sum	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.integration_by_parts	VR.Numbers.RealsProductUC.PD.integration-by-parts	ported
+VR/Numbers/RealsProductUC.lean:VR.Numbers.integration_by_parts_split	VR.Numbers.RealsProductUC.PD2.integration-by-parts-split	ported
+VR/Numbers/RealsIntegralUpTo.lean:VR.Numbers.UCFun.upTo_cauchy	VR.Numbers.RealsUpToR.upTo-cauchy	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.I_lip	VR.Numbers.RealsUpToR.I-lip	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.bound_eps	VR.Numbers.RealsUpToR.bound-eps	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.upToR	VR.Numbers.RealsUpToR.UR.upToR	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.upToR_respects	VR.Numbers.RealsUpToR.UR.upToR-respects	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.upToR_rat	VR.Numbers.RealsUpToR.UR.upToR-rat	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.betweenR	VR.Numbers.RealsUpToR.UR.betweenR	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.betweenR_add	VR.Numbers.RealsUpToR.UR.betweenR-add	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.ftcR	VR.Numbers.RealsUpToR.UR.ftcR	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.ftcR_left	VR.Numbers.RealsUpToR.UR.ftcR-left	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.gap_lo	VR.Numbers.RealsUpToR.gap-lo	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.gap_hi	VR.Numbers.RealsUpToR.gap-hi	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.ftcR_real_step	VR.Numbers.RealsUpToR.UR.ftcR-real-step	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.ftcR_real	VR.Numbers.RealsUpToR.UR.ftcR-real	ported
+VR/Numbers/RealsNLUpTo.lean:VR.Numbers.UCFun.nl_upTo_seq	VR.Numbers.RealsNLUpToR.nl-upTo-seq	ported
+VR/Numbers/RealsNLUpToR.lean:VR.Numbers.UCFun.lip_of_band	VR.Numbers.RealsNLUpToR.lip-of-band	ported
+VR/Numbers/RealsNLUpToR.lean:VR.Numbers.UCFun.g_lip	VR.Numbers.RealsNLUpToR.g-lip	ported
+VR/Numbers/RealsNLUpToR.lean:VR.Numbers.UCFun.gR	VR.Numbers.RealsNLUpToR.GR.gR	ported
+VR/Numbers/RealsNLUpToR.lean:VR.Numbers.UCFun.nl_upToR	VR.Numbers.RealsNLUpToR.GR.nl-upToR	ported
+VR/Numbers/RealsNLUpToR.lean:VR.Numbers.UCFun.nl_betweenR	VR.Numbers.RealsNLUpToR.GR.nl-betweenR	ported
+VR/Numbers/RealsNLUpToR.lean:VR.Numbers.UCFun.gR_rat	VR.Numbers.RealsNLUpToR.GR.gR-rat	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.small_case	VR.Numbers.RealsUpToR.UR.small-case	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.ftcR_left_real_step	VR.Numbers.RealsUpToR.UR.ftcR-left-real-step	ported
+VR/Numbers/RealsUpToR.lean:VR.Numbers.UCFun.ftcR_left_real	VR.Numbers.RealsUpToR.UR.ftcR-left-real	ported
+VR/Numbers/RealsOp.lean:VR.Numbers.ibits	VR.Numbers.RealsOp.ibits	ported
+VR/Numbers/RealsOp.lean:VR.Numbers.intExpr_bits	VR.Numbers.RealsOp.intExpr-bits	ported
+VR/Numbers/RealsOp.lean:VR.Numbers.qbits	VR.Numbers.RealsOp.qbits	ported
+VR/Numbers/RealsOp.lean:VR.Numbers.qexpr_bits	VR.Numbers.RealsOp.qexpr-bits	ported
+VR/Numbers/RealsProduct.lean:VR.Numbers.ucfC	VR.Numbers.RealsProduct.ucfC	ported
+VR/Numbers/RealsProduct.lean:VR.Numbers.ucfC_spec	VR.Numbers.RealsProduct.ucfC-spec	ported
+VR/Numbers/RealsBits.lean:VR.Numbers.ucf_pow2	VR.Numbers.RealsBits.ucf-pow2	ported
+VR/Numbers/RealsBits.lean:VR.Numbers.UCFun.smulQ	VR.Numbers.RealsBits.smulQ	ported
+VR/Numbers/RealsBits.lean:VR.Numbers.UCFun.integral_smulQ	VR.Numbers.RealsBits.integral-smulQ	ported
+VR/Numbers/RealsBits.lean:VR.Numbers.UCFun.mulB	VR.Numbers.RealsBits.mulB	ported
+VR/Numbers/RealsBits.lean:VR.Numbers.UCFun.mulB_f	VR.Numbers.RealsBits.mulB-f	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.tri_parity	VR.Numbers.Sperner.tri-parity	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.xs_bx	VR.Numbers.Sperner.xs-bx	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.xs_tele	VR.Numbers.Sperner.xs-tele	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.xs_comm	VR.Numbers.Sperner.xs-comm	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.search_spec	VR.Numbers.Sperner.search-spec	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.cell_eq	VR.Numbers.Sperner.Grid.cell-eq	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.row_eq	VR.Numbers.Sperner.Grid.row-eq	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.total	VR.Numbers.Sperner.Grid.total	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.Boundary	VR.Numbers.Sperner.Grid.Boundary	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.odd_full	VR.Numbers.Sperner.Grid.odd-full	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.findI	VR.Numbers.Sperner.Grid.findI	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.findJ	VR.Numbers.Sperner.Grid.findJ	ported
+VR/Numbers/Sperner.lean:VR.Numbers.Sperner.sperner	VR.Numbers.Sperner.Grid.sperner	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.Sperner.full_pick	VR.Numbers.RealsBrouwer2.full-pick	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.gp_pow	VR.Numbers.RealsBrouwer2.gp-pow	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.gp_mono	VR.Numbers.RealsBrouwer2.gp-mono	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.gp_unit	VR.Numbers.RealsBrouwer2.gp-unit	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2	VR.Numbers.RealsBrouwer2.UCFun2	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.lab	VR.Numbers.RealsBrouwer2.UF.lab	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.shrink_band	VR.Numbers.RealsBrouwer2.shrink-band	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.sign_lo	VR.Numbers.RealsBrouwer2.sign-lo	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.sign_hi	VR.Numbers.RealsBrouwer2.sign-hi	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.boundary	VR.Numbers.RealsBrouwer2.UF.boundary	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.osc	VR.Numbers.RealsBrouwer2.UF.osc	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.tri_near	VR.Numbers.RealsBrouwer2.UF.tri-near	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.afp	VR.Numbers.RealsBrouwer2.UF.afp	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.afp_near	VR.Numbers.RealsBrouwer2.UF.afp-near	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.unshrink	VR.Numbers.RealsBrouwer2.unshrink	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.total_eps	VR.Numbers.RealsBrouwer2.total-eps	ported
+VR/Numbers/RealsBrouwer2.lean:VR.Numbers.UCFun2.brouwer2	VR.Numbers.RealsBrouwer2.UF.brouwer2	ported
+VR/Numbers/RealsFix2.lean:v_parity	VR.Numbers.RealsFix2.v-parity	ported
+VR/Numbers/RealsFix2.lean:v_even_ne_odd	VR.Numbers.RealsFix2.v-even-ne-odd	ported
+VR/Numbers/RealsFix2.lean:v_dbl_inj	VR.Numbers.RealsFix2.v-dbl-inj	ported
+VR/Numbers/RealsFix2.lean:v_sq_even	VR.Numbers.RealsFix2.v-sq-even	ported
+VR/Numbers/RealsFix2.lean:v_sq_odd	VR.Numbers.RealsFix2.v-sq-odd	ported
+VR/Numbers/RealsFix2.lean:sq2_descent	VR.Numbers.RealsFix2.sq2-descent	ported
+VR/Numbers/RealsFix2.lean:int_sq_canon	VR.Numbers.RealsFix2.int-sq-canon	ported
+VR/Numbers/RealsFix2.lean:int_two_sq_ne	VR.Numbers.RealsFix2.int-two-sq-ne	ported
+VR/Numbers/RealsFix2.lean:sq_half_num	VR.Numbers.RealsFix2.sq-half-num	ported
+VR/Numbers/RealsFix2.lean:sq_half_gap	VR.Numbers.RealsFix2.sq-half-gap	ported
+VR/Numbers/RealsFix2.lean:sq	VR.Numbers.RealsFix2.sq	ported
+VR/Numbers/RealsFix2.lean:gt	VR.Numbers.RealsFix2.gt	ported
+VR/Numbers/RealsFix2.lean:gterm	VR.Numbers.RealsFix2.gterm	ported
+VR/Numbers/RealsFix2.lean:gmax	VR.Numbers.RealsFix2.gmax	ported
+VR/Numbers/RealsFix2.lean:lip1_gt	VR.Numbers.RealsFix2.lip1-gt	ported
+VR/Numbers/RealsFix2.lean:lip1_gterm	VR.Numbers.RealsFix2.lip1-gterm	ported
+VR/Numbers/RealsFix2.lean:lip1_gmax	VR.Numbers.RealsFix2.lip1-gmax	ported
+VR/Numbers/RealsFix2.lean:gt_nonneg	VR.Numbers.RealsFix2.gt-nonneg	ported
+VR/Numbers/RealsFix2.lean:gterm_nonneg	VR.Numbers.RealsFix2.gterm-nonneg	ported
+VR/Numbers/RealsFix2.lean:gmax_nonneg	VR.Numbers.RealsFix2.gmax-nonneg	ported
+VR/Numbers/RealsFix2.lean:gt_le	VR.Numbers.RealsFix2.gt-le	ported
+VR/Numbers/RealsFix2.lean:gterm_le	VR.Numbers.RealsFix2.gterm-le	ported
+VR/Numbers/RealsFix2.lean:gmax_le	VR.Numbers.RealsFix2.gmax-le	ported
+VR/Numbers/RealsFix2.lean:gt_ge	VR.Numbers.RealsFix2.gt-ge	ported
+VR/Numbers/RealsFix2.lean:nf	VR.Numbers.RealsFix2.nf	ported
+VR/Numbers/RealsFix2.lean:gt_zero_past	VR.Numbers.RealsFix2.gt-zero-past	ported
+VR/Numbers/RealsFix2.lean:gmax_stable	VR.Numbers.RealsFix2.gmax-stable	ported
+VR/Numbers/RealsFix2.lean:gA	VR.Numbers.RealsFix2.gA	ported
+VR/Numbers/RealsFix2.lean:gA_close	VR.Numbers.RealsFix2.gA-close	ported
+VR/Numbers/RealsFix2.lean:gA_nonneg	VR.Numbers.RealsFix2.gA-nonneg	ported
+VR/Numbers/RealsFix2.lean:gA_le	VR.Numbers.RealsFix2.gA-le	ported
+VR/Numbers/RealsFix2.lean:gmax_ge_at	VR.Numbers.RealsFix2.gmax-ge-at	ported
+VR/Numbers/RealsFix2.lean:gA_ge	VR.Numbers.RealsFix2.gA-ge	ported
+VR/Numbers/RealsFix2.lean:gmax_none	VR.Numbers.RealsFix2.gmax-none	ported
+VR/Numbers/RealsFix2.lean:gA_none	VR.Numbers.RealsFix2.gA-none	ported
+VR/Numbers/RealsFix2.lean:F1	VR.Numbers.RealsFix2.F1	ported
+VR/Numbers/RealsFix2.lean:F2	VR.Numbers.RealsFix2.F2	ported
+VR/Numbers/RealsFix2.lean:sq_close	VR.Numbers.RealsFix2.sq-close	ported
+VR/Numbers/RealsFix2.lean:prod_close	VR.Numbers.RealsFix2.prod-close	ported
+VR/Numbers/RealsFix2.lean:gA_small	VR.Numbers.RealsFix2.gA-small	ported
+VR/Numbers/RealsFix2.lean:unit_small	VR.Numbers.RealsFix2.unit-small	ported
+VR/Numbers/RealsFix2.lean:unit_small'	VR.Numbers.RealsFix2.unit-small'	ported
+VR/Numbers/RealsFix2.lean:close_mono	VR.Numbers.RealsFix2.close-mono	ported
+VR/Numbers/RealsFix2.lean:close_sub_add	VR.Numbers.RealsFix2.close-sub-add	ported
+VR/Numbers/RealsFix2.lean:close_sub2	VR.Numbers.RealsFix2.close-sub2	ported
+VR/Numbers/RealsFix2.lean:q2d_le	VR.Numbers.RealsFix2.q2d-le	ported
+VR/Numbers/RealsFix2.lean:q2dd_le	VR.Numbers.RealsFix2.q2dd-le	ported
+VR/Numbers/RealsFix2.lean:eps7	VR.Numbers.RealsFix2.eps7	ported
+VR/Numbers/RealsFix2.lean:eps3	VR.Numbers.RealsFix2.eps3	ported
+VR/Numbers/RealsFix2.lean:qeps_mul	VR.Numbers.RealsFix2.qeps-mul	ported
+VR/Numbers/RealsFix2.lean:fixAct	VR.Numbers.RealsFix2.fixAct	ported
+VR/Numbers/RealsFix2.lean:fixAct_maps	VR.Numbers.RealsFix2.fixAct-maps	ported
+VR/Numbers/RealsFix2.lean:IsFix2	VR.Numbers.RealsFix2.IsFix2	ported
+VR/Numbers/RealsFix2.lean:PFix2	VR.Numbers.RealsFix2.PFix2	ported
+VR/Numbers/RealsFix2.lean:sq_small	VR.Numbers.RealsFix2.sq-small	ported
+VR/Numbers/RealsFix2.lean:fire_ge	VR.Numbers.RealsFix2.fire-ge	ported
+VR/Numbers/RealsFix2.lean:eps_contra	VR.Numbers.RealsFix2.eps-contra	ported
+VR/Numbers/RealsFix2.lean:eps_t5	VR.Numbers.RealsFix2.eps-t5	ported
+VR/Numbers/RealsFix2.lean:cost_right	VR.Numbers.RealsFix2.cost-right	ported
+VR/Numbers/RealsFix2.lean:cost_left	VR.Numbers.RealsFix2.cost-left	ported
+VR/Numbers/RealsFix2.lean:llpo_of_fix2	VR.Numbers.RealsFix2.llpo-of-fix2	ported
+VR/Numbers/RealsFix2.lean:sq2_descent_le	VR.Numbers.RealsFix2.sq2-desc-le	ported
+VR/Numbers/RealsFix2.lean:gt_eq	VR.Numbers.RealsFix2.gt	Lean-only: gt is @[irreducible] in Lean, transparent in Agda (the equation is by refl)
+VR/Numbers/RealsFix2.lean:gterm_t	VR.Numbers.RealsFix2.gterm	Lean-only: Agda's sel (b t) reduces by pattern (inlined)
+VR/Numbers/RealsFix2.lean:gterm_f	VR.Numbers.RealsFix2.gterm	Lean-only: Agda's sel (b t) reduces by pattern (inlined)
+VR/Numbers/RealsFix2.lean:gterm_zero_past	VR.Numbers.RealsFix2.gmax-stable	inlined (gsel-zero on gt-zero-past)
+VR/Numbers/RealsFix2.lean:qeps_zero_one	VR.Numbers.RealsFix2.fixAct-maps	inlined (qeps-zero / qeps-succ-add in place)
+VR/Numbers/RealsFix2.lean:UCFun2.cauchy2	VR.Numbers.RealsFix2.cauchy2	ported
+VR/Numbers/RealsFix2.lean:UCFun2.on1	VR.Numbers.RealsFix2.on1	ported
+VR/Numbers/RealsFix2.lean:UCFun2.on2	VR.Numbers.RealsFix2.on2	ported
+VR/Numbers/RealsFix2.lean:UCFun2.rEq2	VR.Numbers.RealsFix2.rEq2	ported
+VR/Numbers/RealsFix2.lean:UCFun2.on_respects	VR.Numbers.RealsFix2.on-respects	ported
+VR/Numbers/RealsFix2.lean:UCFun2.FixR	VR.Numbers.RealsFix2.FixR	ported
+VR/Numbers/RealsFix2.lean:UCFun2.fixR_respects	VR.Numbers.RealsFix2.fixR-respects	ported
+VR/Numbers/RealsFix2.lean:UCFun2.isFix2_iff_fixR	VR.Numbers.RealsFix2.isFix2-to-fixR / fixR-to-isFix2	ported (the iff as two directions)
+VR/Numbers/RealsFix2.lean:PFixR	VR.Numbers.RealsFix2.PFixR	ported
+VR/Numbers/RealsFix2.lean:llpo_of_fixR	VR.Numbers.RealsFix2.llpo-of-fixR	ported
+VR/Numbers/Sperner3.lean:L4	VR.Numbers.Sperner3.L4	ported
+VR/Numbers/Sperner3.lean:ba	VR.Numbers.Sperner3.ba	ported
+VR/Numbers/Sperner3.lean:bo	VR.Numbers.Sperner3.bo	ported
+VR/Numbers/Sperner3.lean:cv	VR.Numbers.Sperner3.cv	ported
+VR/Numbers/Sperner3.lean:n3	VR.Numbers.Sperner3.n3	ported
+VR/Numbers/Sperner3.lean:f3	VR.Numbers.Sperner3.f3	ported
+VR/Numbers/Sperner3.lean:eq4	VR.Numbers.Sperner3.eq4	ported
+VR/Numbers/Sperner3.lean:occ	VR.Numbers.Sperner3.occ	ported
+VR/Numbers/Sperner3.lean:full4	VR.Numbers.Sperner3.full4	ported
+VR/Numbers/Sperner3.lean:tetra_parity	VR.Numbers.Sperner3.tetra-parity	ported
+VR/Numbers/Sperner3.lean:tet4	VR.Numbers.Sperner3.tet4	ported
+VR/Numbers/Sperner3.lean:six	VR.Numbers.Sperner3.six	ported
+VR/Numbers/Sperner3.lean:cyc	VR.Numbers.Sperner3.cyc	ported
+VR/Numbers/Sperner3.lean:perm12	VR.Numbers.Sperner3.perm12	ported
+VR/Numbers/Sperner3.lean:cube_alg	VR.Numbers.Sperner3.cube-alg	ported
+VR/Numbers/Sperner3.lean:tXYZ	VR.Numbers.Sperner3.Grid3.tXYZ	ported
+VR/Numbers/Sperner3.lean:tXZY	VR.Numbers.Sperner3.Grid3.tXZY	ported
+VR/Numbers/Sperner3.lean:tYXZ	VR.Numbers.Sperner3.Grid3.tYXZ	ported
+VR/Numbers/Sperner3.lean:tYZX	VR.Numbers.Sperner3.Grid3.tYZX	ported
+VR/Numbers/Sperner3.lean:tZXY	VR.Numbers.Sperner3.Grid3.tZXY	ported
+VR/Numbers/Sperner3.lean:tZYX	VR.Numbers.Sperner3.Grid3.tZYX	ported
+VR/Numbers/Sperner3.lean:cube	VR.Numbers.Sperner3.Grid3.cube	ported
+VR/Numbers/Sperner3.lean:Xf	VR.Numbers.Sperner3.Grid3.Xf	ported
+VR/Numbers/Sperner3.lean:Yf	VR.Numbers.Sperner3.Grid3.Yf	ported
+VR/Numbers/Sperner3.lean:Zf	VR.Numbers.Sperner3.Grid3.Zf	ported
+VR/Numbers/Sperner3.lean:cube_eq	VR.Numbers.Sperner3.Grid3.cube-eq	ported
+VR/Numbers/Sperner3.lean:xs3	VR.Numbers.Sperner3.xs3	ported
+VR/Numbers/Sperner3.lean:xs3_bx	VR.Numbers.Sperner3.xs3-bx	ported
+VR/Numbers/Sperner3.lean:sumZ	VR.Numbers.Sperner3.Grid3.sumZ	ported
+VR/Numbers/Sperner3.lean:sumY	VR.Numbers.Sperner3.Grid3.sumY	ported
+VR/Numbers/Sperner3.lean:sumX	VR.Numbers.Sperner3.Grid3.sumX	ported
+VR/Numbers/Sperner3.lean:total3	VR.Numbers.Sperner3.Grid3.total3	ported
+VR/Numbers/Sperner3.lean:Boundary3	VR.Numbers.Sperner3.Grid3.Boundary3	ported
+VR/Numbers/Sperner3.lean:f3_no1	VR.Numbers.Sperner3.f3-no1	ported
+VR/Numbers/Sperner3.lean:f3_no0	VR.Numbers.Sperner3.f3-no0	ported
+VR/Numbers/Sperner3.lean:f3_no2	VR.Numbers.Sperner3.f3-no2	ported
+VR/Numbers/Sperner3.lean:f3_a3	VR.Numbers.Sperner3.f3-a3	ported
+VR/Numbers/Sperner3.lean:f3_full	VR.Numbers.Sperner3.f3-full	ported
+VR/Numbers/Sperner3.lean:faceX0	VR.Numbers.Sperner3.Grid3.faceX0	ported
+VR/Numbers/Sperner3.lean:faceXn	VR.Numbers.Sperner3.Grid3.faceXn	ported
+VR/Numbers/Sperner3.lean:faceY0	VR.Numbers.Sperner3.Grid3.faceY0	ported
+VR/Numbers/Sperner3.lean:faceYn	VR.Numbers.Sperner3.Grid3.faceYn	ported
+VR/Numbers/Sperner3.lean:faceZn	VR.Numbers.Sperner3.Grid3.faceZn	ported
+VR/Numbers/Sperner3.lean:bot	VR.Numbers.Sperner3.Grid3.bot	ported
+VR/Numbers/Sperner3.lean:faceZ0	VR.Numbers.Sperner3.Grid3.faceZ0	ported
+VR/Numbers/Sperner3.lean:cv_ne2	VR.Numbers.Sperner3.cv-ne2	ported
+VR/Numbers/Sperner3.lean:cv_ne1	VR.Numbers.Sperner3.cv-ne1	ported
+VR/Numbers/Sperner3.lean:cv_ne0	VR.Numbers.Sperner3.cv-ne0	ported
+VR/Numbers/Sperner3.lean:cv_is0	VR.Numbers.Sperner3.cv-is0	ported
+VR/Numbers/Sperner3.lean:cv_is1	VR.Numbers.Sperner3.cv-is1	ported
+VR/Numbers/Sperner3.lean:cv_is2	VR.Numbers.Sperner3.cv-is2	ported
+VR/Numbers/Sperner3.lean:bot_boundary	VR.Numbers.Sperner3.Grid3.bot-boundary	ported
+VR/Numbers/Sperner3.lean:odd_full3	VR.Numbers.Sperner3.Grid3.odd-full3	ported
+VR/Numbers/Sperner3.lean:find3I	VR.Numbers.Sperner3.Grid3.find3I	ported
+VR/Numbers/Sperner3.lean:find3J	VR.Numbers.Sperner3.Grid3.find3J	ported
+VR/Numbers/Sperner3.lean:find3K	VR.Numbers.Sperner3.Grid3.find3K	ported
+VR/Numbers/Sperner3.lean:sperner3	VR.Numbers.Sperner3.Grid3.sperner3	ported
+VR/Numbers/Sperner3.lean:lt_le	—	not needed: Agda uses ≤-pred from Prelude.Nat (a < n is suc a ≤ n)
+VR/Numbers/RealsBrouwer3.lean:is04	VR.Numbers.RealsBrouwer3.pick4	ported (folded into the pick4 table)
+VR/Numbers/RealsBrouwer3.lean:pick4	VR.Numbers.RealsBrouwer3.pick4	ported
+VR/Numbers/RealsBrouwer3.lean:pick4_map	VR.Numbers.RealsBrouwer3.pick4-map	ported
+VR/Numbers/RealsBrouwer3.lean:pick4_mem	VR.Numbers.RealsBrouwer3.pick4-mem	ported
+VR/Numbers/RealsBrouwer3.lean:full4_pick	VR.Numbers.RealsBrouwer3.full4-pick	ported
+VR/Numbers/RealsBrouwer3.lean:P3	VR.Numbers.RealsBrouwer3.P3	ported
+VR/Numbers/RealsBrouwer3.lean:UCFun3	VR.Numbers.RealsBrouwer3.UCFun3	ported
+VR/Numbers/RealsBrouwer3.lean:shr	VR.Numbers.RealsBrouwer3.shr	ported
+VR/Numbers/RealsBrouwer3.lean:box_close	VR.Numbers.RealsBrouwer3.box-close	ported
+VR/Numbers/RealsBrouwer3.lean:osc_one	VR.Numbers.RealsBrouwer3.osc-one	ported
+VR/Numbers/RealsBrouwer3.lean:d1	VR.Numbers.RealsBrouwer3.UF3.d1	ported
+VR/Numbers/RealsBrouwer3.lean:d2	VR.Numbers.RealsBrouwer3.UF3.d2	ported
+VR/Numbers/RealsBrouwer3.lean:d3	VR.Numbers.RealsBrouwer3.UF3.d3	ported
+VR/Numbers/RealsBrouwer3.lean:lab	VR.Numbers.RealsBrouwer3.UF3.lab	ported
+VR/Numbers/RealsBrouwer3.lean:lab_a0	VR.Numbers.RealsBrouwer3.UF3.lab-a0	ported
+VR/Numbers/RealsBrouwer3.lean:lab_a1	VR.Numbers.RealsBrouwer3.UF3.lab-a1	ported
+VR/Numbers/RealsBrouwer3.lean:lab_a2	VR.Numbers.RealsBrouwer3.UF3.lab-a2	ported
+VR/Numbers/RealsBrouwer3.lean:lab_a3	VR.Numbers.RealsBrouwer3.UF3.lab-a3	ported
+VR/Numbers/RealsBrouwer3.lean:lab_ne_a3	VR.Numbers.RealsBrouwer3.lab4-ne-a3	ported
+VR/Numbers/RealsBrouwer3.lean:lab_eq_a3	VR.Numbers.RealsBrouwer3.lab4-eq-a3	ported
+VR/Numbers/RealsBrouwer3.lean:lab_ne_a2	VR.Numbers.RealsBrouwer3.lab4-ne-a2	ported
+VR/Numbers/RealsBrouwer3.lean:lab_ne_a1	VR.Numbers.RealsBrouwer3.lab4-ne-a1	ported
+VR/Numbers/RealsBrouwer3.lean:lab_ne_a0	VR.Numbers.RealsBrouwer3.lab4-ne-a0	ported
+VR/Numbers/RealsBrouwer3.lean:lab_ne_a0'	VR.Numbers.RealsBrouwer3.lab4-ne-a0'	ported
+VR/Numbers/RealsBrouwer3.lean:lab_ne_a1'	VR.Numbers.RealsBrouwer3.lab4-ne-a1'	ported
+VR/Numbers/RealsBrouwer3.lean:Lg	VR.Numbers.RealsBrouwer3.UF3.Lg	ported
+VR/Numbers/RealsBrouwer3.lean:boundary3	VR.Numbers.RealsBrouwer3.UF3.boundary3	ported
+VR/Numbers/RealsBrouwer3.lean:InBox3	VR.Numbers.RealsBrouwer3.UF3.InBox3	ported
+VR/Numbers/RealsBrouwer3.lean:osc3	VR.Numbers.RealsBrouwer3.UF3.osc3	ported
+VR/Numbers/RealsBrouwer3.lean:tet_near	VR.Numbers.RealsBrouwer3.UF3.tet-near	ported
+VR/Numbers/RealsBrouwer3.lean:pt	VR.Numbers.RealsBrouwer3.UF3.pt	ported
+VR/Numbers/RealsBrouwer3.lean:p4	VR.Numbers.RealsBrouwer3.UF3.p4	ported
+VR/Numbers/RealsBrouwer3.lean:pickCube	VR.Numbers.RealsBrouwer3.UF3.pickCube	ported
+VR/Numbers/RealsBrouwer3.lean:mK	VR.Numbers.RealsBrouwer3.UF3.mK	ported
+VR/Numbers/RealsBrouwer3.lean:cI	VR.Numbers.RealsBrouwer3.UF3.cI	ported
+VR/Numbers/RealsBrouwer3.lean:cJ	VR.Numbers.RealsBrouwer3.UF3.cJ	ported
+VR/Numbers/RealsBrouwer3.lean:cK	VR.Numbers.RealsBrouwer3.UF3.cK	ported
+VR/Numbers/RealsBrouwer3.lean:afp3	VR.Numbers.RealsBrouwer3.UF3.afp3	ported
+VR/Numbers/RealsBrouwer3.lean:Ax	VR.Numbers.RealsBrouwer3.UF3.pick-near	ported (inside pick-near: its local box and v000…v111)
+VR/Numbers/RealsBrouwer3.lean:ax_lo	VR.Numbers.RealsBrouwer3.UF3.pick-near	ported (inside pick-near: its local box and v000…v111)
+VR/Numbers/RealsBrouwer3.lean:ax_hi	VR.Numbers.RealsBrouwer3.UF3.pick-near	ported (inside pick-near: its local box and v000…v111)
+VR/Numbers/RealsBrouwer3.lean:corner	VR.Numbers.RealsBrouwer3.UF3.pick-near	ported (inside pick-near: its local box and v000…v111)
+VR/Numbers/RealsBrouwer3.lean:NearG	VR.Numbers.RealsBrouwer3.UF3.NearG	ported
+VR/Numbers/RealsBrouwer3.lean:near_of	VR.Numbers.RealsBrouwer3.UF3.tet-near	ported (inlined: sel6-P applies tet-near directly)
+VR/Numbers/RealsBrouwer3.lean:pick_near	VR.Numbers.RealsBrouwer3.UF3.pick-near	ported
+VR/Numbers/RealsBrouwer3.lean:afp3_near	VR.Numbers.RealsBrouwer3.UF3.afp3-near	ported
+VR/Numbers/RealsBrouwer3.lean:brouwer3	VR.Numbers.RealsBrouwer3.UF3.brouwer3	ported
+VR/Numbers/SpernerN.lean:beqN	VR.Numbers.SpernerN.beqN	ported
+VR/Numbers/SpernerN.lean:ltB	VR.Numbers.SpernerN.ltB	ported
+VR/Numbers/SpernerN.lean:ge1	VR.Numbers.SpernerN.ge1	ported
+VR/Numbers/SpernerN.lean:ge2	VR.Numbers.SpernerN.ge2	ported
+VR/Numbers/SpernerN.lean:odd	VR.Numbers.SpernerN.odd	ported
+VR/Numbers/SpernerN.lean:beqN_self	VR.Numbers.SpernerN.beqN-self	ported
+VR/Numbers/SpernerN.lean:beqN_eq	VR.Numbers.SpernerN.beqN-eq	ported
+VR/Numbers/SpernerN.lean:beqN_lt	VR.Numbers.SpernerN.beqN-lt	ported
+VR/Numbers/SpernerN.lean:beqN_gt	VR.Numbers.SpernerN.beqN-gt	ported
+VR/Numbers/SpernerN.lean:ltB_true	VR.Numbers.SpernerN.ltB-true	ported
+VR/Numbers/SpernerN.lean:ltB_false	VR.Numbers.SpernerN.ltB-false	ported
+VR/Numbers/SpernerN.lean:bo_true	VR.Numbers.SpernerN.bo-true	ported
+VR/Numbers/SpernerN.lean:bo_false	VR.Numbers.SpernerN.bo-false	ported
+VR/Numbers/SpernerN.lean:ba_true	VR.Numbers.SpernerN.ba-true	ported
+VR/Numbers/SpernerN.lean:cnt	VR.Numbers.SpernerN.cnt	ported
+VR/Numbers/SpernerN.lean:dl	VR.Numbers.SpernerN.dl	ported
+VR/Numbers/SpernerN.lean:cnt_cons	VR.Numbers.SpernerN.cnt-cons	ported
+VR/Numbers/SpernerN.lean:rs	VR.Numbers.SpernerN.rs	ported
+VR/Numbers/SpernerN.lean:rs_congr	VR.Numbers.SpernerN.rs-congr	ported
+VR/Numbers/SpernerN.lean:rs_add	VR.Numbers.SpernerN.rs-add	ported
+VR/Numbers/SpernerN.lean:rs_zero	VR.Numbers.SpernerN.rs-zero	ported
+VR/Numbers/SpernerN.lean:rs_single	VR.Numbers.SpernerN.rs-single	ported
+VR/Numbers/SpernerN.lean:rs_shift	VR.Numbers.SpernerN.rs-shift	ported
+VR/Numbers/SpernerN.lean:term_le_rs	VR.Numbers.SpernerN.term-le-rs	ported
+VR/Numbers/SpernerN.lean:AllLt	VR.Numbers.SpernerN.AllLt	ported
+VR/Numbers/SpernerN.lean:sum_cnt	VR.Numbers.SpernerN.sum-cnt	ported
+VR/Numbers/SpernerN.lean:xsumL	VR.Numbers.SpernerN.xsumL	ported
+VR/Numbers/SpernerN.lean:AllL	VR.Numbers.SpernerN.AllL	ported
+VR/Numbers/SpernerN.lean:xsumL_congr	VR.Numbers.SpernerN.xsumL-congr	ported
+VR/Numbers/SpernerN.lean:xsumL_map	VR.Numbers.SpernerN.xsumL-map	ported
+VR/Numbers/SpernerN.lean:xsumL_false	VR.Numbers.SpernerN.xsumL-false	ported
+VR/Numbers/SpernerN.lean:AllL_imp	VR.Numbers.SpernerN.AllL-imp	ported
+VR/Numbers/SpernerN.lean:picks	VR.Numbers.SpernerN.picks	ported
+VR/Numbers/SpernerN.lean:facets	VR.Numbers.SpernerN.facets	ported
+VR/Numbers/SpernerN.lean:picks_fst	VR.Numbers.SpernerN.picks-fst	ported
+VR/Numbers/SpernerN.lean:picks_cnt	VR.Numbers.SpernerN.picks-cnt	ported
+VR/Numbers/SpernerN.lean:cov	VR.Numbers.SpernerN.cov	ported
+VR/Numbers/SpernerN.lean:ge1_add	VR.Numbers.SpernerN.ge1-add	ported
+VR/Numbers/SpernerN.lean:cov_mono	VR.Numbers.SpernerN.cov-mono	ported
+VR/Numbers/SpernerN.lean:cov_ge1	VR.Numbers.SpernerN.cov-ge1	ported
+VR/Numbers/SpernerN.lean:pick_cov	VR.Numbers.SpernerN.pick-cov	ported
+VR/Numbers/SpernerN.lean:xs_single	VR.Numbers.SpernerN.xs-single	ported
+VR/Numbers/SpernerN.lean:odd_flip	VR.Numbers.SpernerN.odd-flip	ported
+VR/Numbers/SpernerN.lean:group	VR.Numbers.SpernerN.group	ported
+VR/Numbers/SpernerN.lean:parity	VR.Numbers.SpernerN.parity	ported
+VR/Numbers/SpernerN.lean:xsumL_ext	VR.Numbers.SpernerN.xsumL-ext	ported
+VR/Numbers/SpernerN.lean:xsumL_append	VR.Numbers.SpernerN.xsumL-append	ported
+VR/Numbers/SpernerN.lean:xsumL_bx	VR.Numbers.SpernerN.xsumL-bx	ported
+VR/Numbers/SpernerN.lean:cmap	VR.Numbers.SpernerN.cmap	ported
+VR/Numbers/SpernerN.lean:lay	VR.Numbers.SpernerN.lay	ported
+VR/Numbers/SpernerN.lean:xsumL_cmap	VR.Numbers.SpernerN.xsumL-cmap	ported
+VR/Numbers/SpernerN.lean:xsumL_lay	VR.Numbers.SpernerN.xsumL-lay	ported
+VR/Numbers/SpernerN.lean:facets_cons	VR.Numbers.SpernerN.facets-cons	ported
+VR/Numbers/SpernerN.lean:facets_map	VR.Numbers.SpernerN.facets-map	ported
+VR/Numbers/SpernerN.lean:low	VR.Numbers.SpernerN.low	ported
+VR/Numbers/SpernerN.lean:prism	VR.Numbers.SpernerN.prism	ported
+VR/Numbers/SpernerN.lean:bool6	VR.Numbers.SpernerN.bool6	ported
+VR/Numbers/SpernerN.lean:prism_formula	VR.Numbers.SpernerN.prism-formula	ported
+VR/Numbers/SpernerN.lean:G	VR.Numbers.SpernerN.G	ported
+VR/Numbers/SpernerN.lean:Bd	VR.Numbers.SpernerN.Bd	ported
+VR/Numbers/SpernerN.lean:boundary	VR.Numbers.SpernerN.boundary	ported
+VR/Numbers/SpernerN.lean:InG	VR.Numbers.SpernerN.InG	ported
+VR/Numbers/SpernerN.lean:InC	VR.Numbers.SpernerN.InC	ported
+VR/Numbers/SpernerN.lean:InBoxN	VR.Numbers.SpernerN.InBoxN	ported
+VR/Numbers/SpernerN.lean:AllL_append	VR.Numbers.SpernerN.AllL-append	ported
+VR/Numbers/SpernerN.lean:AllL_cmap	VR.Numbers.SpernerN.AllL-cmap	ported
+VR/Numbers/SpernerN.lean:AllL_lay	VR.Numbers.SpernerN.AllL-lay	ported
+VR/Numbers/SpernerN.lean:AllL_mapP	VR.Numbers.SpernerN.AllL-mapP	ported
+VR/Numbers/SpernerN.lean:prism_pts	VR.Numbers.SpernerN.prism-pts	ported
+VR/Numbers/SpernerN.lean:prism_len	VR.Numbers.SpernerN.prism-len	ported
+VR/Numbers/SpernerN.lean:AllL_and	VR.Numbers.SpernerN.AllL-and	ported
+VR/Numbers/SpernerN.lean:Cell	VR.Numbers.SpernerN.Cell	ported
+VR/Numbers/SpernerN.lean:G_cell	VR.Numbers.SpernerN.G-cell	ported
+VR/Numbers/SpernerN.lean:Side	VR.Numbers.SpernerN.Side	ported
+VR/Numbers/SpernerN.lean:Bnd	VR.Numbers.SpernerN.Bnd	ported
+VR/Numbers/SpernerN.lean:nthN	VR.Numbers.SpernerN.nthN	ported
+VR/Numbers/SpernerN.lean:side_at	VR.Numbers.SpernerN.side-at	ported
+VR/Numbers/SpernerN.lean:side_of	VR.Numbers.SpernerN.side-of	ported
+VR/Numbers/SpernerN.lean:cnt_zero	VR.Numbers.SpernerN.cnt-zero	ported
+VR/Numbers/SpernerN.lean:cov_false	VR.Numbers.SpernerN.cov-false	ported
+VR/Numbers/SpernerN.lean:OnFace	VR.Numbers.SpernerN.OnFace	ported
+VR/Numbers/SpernerN.lean:OnSide	VR.Numbers.SpernerN.OnSide	ported
+VR/Numbers/SpernerN.lean:rest_side	VR.Numbers.SpernerN.rest-side	ported
+VR/Numbers/SpernerN.lean:Bd_face	VR.Numbers.SpernerN.Bd-face	ported
+VR/Numbers/SpernerN.lean:AllLt_of	VR.Numbers.SpernerN.AllLt-of	ported
+VR/Numbers/SpernerN.lean:le_of_le_succ_ne	VR.Numbers.SpernerN.le-of-le-succ-ne	ported
+VR/Numbers/SpernerN.lean:cov_nil	VR.Numbers.SpernerN.cov-nil	ported
+VR/Numbers/SpernerN.lean:odd_full	VR.Numbers.SpernerN.odd-full	ported
+VR/Numbers/SpernerN.lean:firstT	VR.Numbers.SpernerN.firstT	ported
+VR/Numbers/SpernerN.lean:firstT_spec	VR.Numbers.SpernerN.firstT-spec	ported
+VR/Numbers/SpernerN.lean:findCell	VR.Numbers.SpernerN.findCell	ported
+VR/Numbers/SpernerN.lean:spernerN	VR.Numbers.SpernerN.spernerN	ported
+VR/Numbers/RealsBrouwerN.lean:InCube	VR.Numbers.RealsBrouwerN.InCube	ported
+VR/Numbers/RealsBrouwerN.lean:CloseL	VR.Numbers.RealsBrouwerN.CloseL	ported
+VR/Numbers/RealsBrouwerN.lean:nthQ	VR.Numbers.RealsBrouwerN.nthQ	ported
+VR/Numbers/RealsBrouwerN.lean:ptm	VR.Numbers.RealsBrouwerN.ptm	ported
+VR/Numbers/RealsBrouwerN.lean:nth_ptm	VR.Numbers.RealsBrouwerN.nth-ptm	ported
+VR/Numbers/RealsBrouwerN.lean:ptm_cube	VR.Numbers.RealsBrouwerN.ptm-cube	ported
+VR/Numbers/RealsBrouwerN.lean:close_nth	VR.Numbers.RealsBrouwerN.close-nth	ported
+VR/Numbers/RealsBrouwerN.lean:closeL_mono	VR.Numbers.RealsBrouwerN.closeL-mono	ported
+VR/Numbers/RealsBrouwerN.lean:box_cl	VR.Numbers.RealsBrouwerN.box-cl	ported
+VR/Numbers/RealsBrouwerN.lean:box_closeL	VR.Numbers.RealsBrouwerN.box-closeL	ported
+VR/Numbers/RealsBrouwerN.lean:labF	VR.Numbers.RealsBrouwerN.labF	ported
+VR/Numbers/RealsBrouwerN.lean:labF_le	VR.Numbers.RealsBrouwerN.labF-le	ported
+VR/Numbers/RealsBrouwerN.lean:labF_ne	VR.Numbers.RealsBrouwerN.labF-ne	ported
+VR/Numbers/RealsBrouwerN.lean:labF_ge	VR.Numbers.RealsBrouwerN.labF-ge	ported
+VR/Numbers/RealsBrouwerN.lean:labF_pos	VR.Numbers.RealsBrouwerN.labF-pos	ported
+VR/Numbers/RealsBrouwerN.lean:labF_zero	VR.Numbers.RealsBrouwerN.labF-zero	ported
+VR/Numbers/RealsBrouwerN.lean:lt_of_pos_add	VR.Numbers.RealsBrouwerN.lt-of-pos-add	ported
+VR/Numbers/RealsBrouwerN.lean:pos_add_of_lt	VR.Numbers.RealsBrouwerN.pos-add-of-lt	ported
+VR/Numbers/RealsBrouwerN.lean:firstT_ex	VR.Numbers.RealsBrouwerN.firstT-ex	ported
+VR/Numbers/RealsBrouwerN.lean:UCFunN	VR.Numbers.RealsBrouwerN.UCFunN	ported
+VR/Numbers/SpernerN.lean:nb	Prelude.Base.not	ported (Prelude not)
+VR/Numbers/SpernerN.lean:add_rcancel	VR.Numbers.SpernerN.add-lcancel	ported (left form: Agda + recurses on the left)
+VR/Numbers/SpernerN.lean:AllL_map	VR.Numbers.SpernerN.AllL-mapP	ported (the general form)
+VR/Numbers/SpernerN.lean:ge1_succ_cnt	-	not needed (definitional in Agda: ge2 (suc b) = ge1 b)
+VR/Numbers/SpernerN.lean:pred_succ_of_ge1	VR.Numbers.SpernerN.pred-suc	ported
+VR/Numbers/SpernerN.lean:le_one_cases	VR.Numbers.SpernerN.le-one	ported
+VR/Numbers/SpernerN.lean:map_map'	VR.Numbers.SpernerN.map-map	ported
+VR/Numbers/SpernerN.lean:length_map'	VR.Numbers.SpernerN.length-map	ported
+VR/Numbers/SpernerN.lean:succ_add_ne_zero	-	not needed (an absurd pattern in Agda; Lean-only: core Nat.succ_ne_zero carries propext)
+VR/Numbers/SpernerN.lean:side_top	VR.Numbers.SpernerN.side-at	ported (inlined in side-at)
+VR/Numbers/SpernerN.lean:beqN_ne	VR.Numbers.SpernerN.cnt-zero	ported (inlined in cnt-zero)
+VR/Numbers/RealsBrouwerN.lean:close_zero	VR.Numbers.RealsBrouwerN.close-zz	ported (renamed: RealsOp has a close-zero)
+VR/Numbers/RealsBrouwerN.lean:shift_idx	-	not needed (the Agda labF shifts the test instead of carrying a start index)
+VR/Numbers/RealsBrouwerN.lean:labF_ne0	VR.Numbers.RealsBrouwerN.labF-ne	ported (the Agda labF has no start index)
+VR/Numbers/RealsBrouwerN.lean:labF_ge0	VR.Numbers.RealsBrouwerN.labF-ge	ported (the Agda labF has no start index)
+VR/Numbers/RealsBrouwerN.lean:add_lcancel	VR.Numbers.SpernerN.add-lcancel	ported
+VR/Numbers/RealsBrouwerN.lean:dq	VR.Numbers.RealsBrouwerN.UFN.dq	ported
+VR/Numbers/RealsBrouwerN.lean:neg	VR.Numbers.RealsBrouwerN.UFN.neg	ported
+VR/Numbers/RealsBrouwerN.lean:lab	VR.Numbers.RealsBrouwerN.UFN.lab	ported
+VR/Numbers/RealsBrouwerN.lean:Lg	VR.Numbers.RealsBrouwerN.UFN.Lg	ported
+VR/Numbers/RealsBrouwerN.lean:boundaryN	VR.Numbers.RealsBrouwerN.UFN.boundaryN	ported
+VR/Numbers/RealsBrouwerN.lean:near	VR.Numbers.RealsBrouwerN.UFN.near	ported
+VR/Numbers/RealsBrouwerN.lean:mK	VR.Numbers.RealsBrouwerN.UFN.mK	ported
+VR/Numbers/RealsBrouwerN.lean:cell	VR.Numbers.RealsBrouwerN.UFN.cell	ported
+VR/Numbers/RealsBrouwerN.lean:v0	VR.Numbers.RealsBrouwerN.UFN.v0	ported
+VR/Numbers/RealsBrouwerN.lean:afpN	VR.Numbers.RealsBrouwerN.UFN.afpN	ported
+VR/Numbers/RealsBrouwerN.lean:afpN_near	VR.Numbers.RealsBrouwerN.UFN.afpN-near	ported
+VR/Numbers/RealsBrouwerN.lean:brouwerN	VR.Numbers.RealsBrouwerN.UFN.brouwerN	ported

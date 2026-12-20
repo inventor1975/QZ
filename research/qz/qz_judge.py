@@ -21,7 +21,25 @@ interval the probability of its question lies. Where what the document settles f
 a knowledge inside the question or its complement; a wider knowledge on which it is still one number) and the interval
 EXCLUDES it, the claim is not judged: a declared degree that cannot hold makes the document INCONSISTENT; counts hold at
 their confidence only, so there the verdict is `CONFLICT AT 0.99` (the preparation, a declared observable or the counts
-are wrong - the judge cannot say which). The rows are named in `conflict`. Not compared: documents with moments (`at`).
+are wrong - the judge cannot say which). The rows are named in `conflict`. Not compared: documents with moments (`at`) -
+except by `history_counts` (counts on claims about a record, below).
+
+EVOLUTION BETWEEN MOMENTS (2026-12-17). Rows with `at` are questions asked one after another; what happens BETWEEN them
+is written as `evolution`: [{"after": 1, "unitary": "1/2r2 1/2r2; 1/2r2 -1/2r2", "ground": "the-splitter"}] - after
+moment 1 the state went through that unitary (rows separated by ';', the numbers of `subspace`). The judge reads every
+question asked LATER than a step pulled back through it (U†S), last step first; a question asked AT the moment `after`
+is asked before the step. The report names what was pulled back (`history.evolution`). U†U = 1 is checked exactly: an
+absorber or a loss is one more level of the space and a unitary on it, not a non-unitary step. A step with no `ground`
+puts the verdict on credit. The certificate is qz_ecert (rational steps; not beside a mixture). Not yet: many qubits
+(the stabilizer path), a step that is not unitary (a channel).
+
+A MIXED STATE (2026-12-17) is written as an ensemble: `state`: {"mixture": [{"weight": "1/2", "vector": "1 0"},
+{"weight": "1/2", "vector": "0 1"}], "ground": "the-source"}. The judge reads the document once per component and puts
+the answers together: the lattice verdict is the verdict on the SUPPORT of the state (independent of the weights and
+of the way the state is written as a mixture), the probability is the weighted sum. Refused: weights not positive or
+not summing to 1; a mixture beside settled questions, degrees, counts, runs, a functional or counted record claims
+(not read yet). The certificate is qz_mcert. Not yet: a state given as a matrix, a part of a larger system (the partial
+trace).
 
 THE DECLARATION IS A GROUND TOO (the curator, 2026-11-27: "важно грунт иметь верным"). "This row's question is the
 observable ZI" is a claim about the apparatus. A row may name its witness:  "observable_ground": "calibration-7"
@@ -119,8 +137,9 @@ def vectors(text):
     return out
 
 class Lattice:
-    def __init__(self, questions):
-        """questions: name -> ("pauli", string) or ("subspace", text)"""
+    def __init__(self, questions, also=()):
+        """questions: name -> ("pauli", string) or ("subspace", text); also: other texts whose numbers live in the same
+        field (the unitaries of `evolution`)"""
         dims = set()
         for kind, spec in questions.values():
             dims.add(2 ** len(pauli(spec)) if kind == "pauli" else len(vectors(spec)[0][0]))
@@ -130,7 +149,7 @@ class Lattice:
         # the field: the rationals, or Q(sqrt 2) as soon as one question is written with r2 (exact either way)
         # the field: the rationals; Q(sqrt 2) as soon as one question is written with r2; Q(sqrt 2, sqrt 3) with r3 or
         # r6 (exact every way)
-        subs = [spec for kind, spec in questions.values() if kind == "subspace"]
+        subs = [spec for kind, spec in questions.values() if kind == "subspace"] + list(also)
         self.root3 = any("r3" in x or "r6" in x for x in subs); self.root2 = any("r2" in x for x in subs)
         n = 2 * self.dim; self.S = Space(n, R23.of if self.root3 else R2.of if self.root2 else Fr)
         eye = [[int(i == j) for j in range(n)] for i in range(n)]
@@ -236,6 +255,152 @@ def stable_only(doc, r):
             f"not computed (the kernel's own verdict could be stronger, not weaker)")
     return {"ok": True, "issues": [dict(i, level="warn") for i in r.get("issues") or []],
             "report": {"judge": {"disposition": disp, "reading": "stable only"}, "kernel_refused": errs, "stable_only": said}}
+
+
+MUTANT_EVOLUTION_ORDER = False    # TEST-ONLY sabotage: a question is pulled back through the steps in the wrong order
+MUTANT_EVOLUTION_TRANSPOSE = False   # TEST-ONLY sabotage: pulled back with conj(U) in place of U† (invisible on symmetric U)
+MAX_STEPS = 8
+
+def _evolution(doc, rows):
+    """EVOLUTION BETWEEN MOMENTS (2026-12-17; the shape agreed with Logic2). `evolution`: [{"after": a moment, "unitary":
+    "row; row; ..." in the numbers of `subspace`, "ground": the witness}] - after that moment the state went through U.
+    Nothing new is computed: a question asked LATER than the step, with subspace S, is read as U†S (the Heisenberg
+    picture; the image of a subspace under a unitary is a subspace, exactly), and the record layer goes on as before.
+    With the steps U1 (after a) and U2 (after b > a) a question asked after both is read as U1†U2†S: the whole evolution
+    is U2·U1, and it is undone last step first. A question asked AT the moment `after` is asked before the step.
+    Checked by form: U†U = I exactly (an absorber is not a non-unitary step: it is one more level of the declared space
+    and a unitary on it), the size, one step per moment. A step with no ground is on credit, as an observable is.
+    -> None (no evolution) or (a lattice maker, the report); raises ValueError (the note of a refusal)."""
+    ev = doc.get("evolution")
+    if ev is None: return None
+    if not isinstance(ev, list) or not ev or len(ev) > MAX_STEPS or not all(isinstance(x, dict) for x in ev):
+        raise ValueError(f"`evolution`: a list of 1 to {MAX_STEPS} steps {{\"after\": a moment, \"unitary\": \"row; row\", \"ground\": the witness}}")
+    steps = []
+    for i, x in enumerate(ev, 1):
+        try: t = functional.when({"at": x.get("after")})
+        except functional.Refused: t = None
+        if t is None: raise ValueError(f"`evolution`, step {i}: `after` is not a moment (write a number: 1, 2, 3/2)")
+        u = x.get("unitary")
+        if not isinstance(u, str) or not u.strip(): raise ValueError(f"`evolution`, step {i}: no `unitary` (rows separated by ';')")
+        try: m = vectors(u)
+        except ValueError as e: raise ValueError(f"`evolution`, step {i}: {e}")
+        if len(m) != len(m[0][0]): raise ValueError(f"`evolution`, step {i}: the unitary has {len(m)} row(s) of {len(m[0][0])} numbers: not square")
+        steps.append((t, u, m, str(x.get("ground") or "").strip()))
+    if len({t for t, _, _, _ in steps}) != len(steps):
+        raise ValueError("`evolution`: two steps after the same moment - their order is not said; write them as one unitary or give them different moments")
+    steps.sort(key=lambda z: z[0])
+    timed = {a: functional.when(x) for a, x in rows.items()}
+    if not any(t is not None for t in timed.values()):
+        raise ValueError("`evolution` is declared and no row has a moment (`at`): there is no question asked after a step")
+    def make(questions):
+        L = Lattice(questions, also=[u for _, u, _, _ in steps]); S = L.S; n = L.dim; num = S.num
+        mats = []
+        for i, (t, u, m, _) in enumerate(steps, 1):
+            if len(m) != n: raise ValueError(f"`evolution`, step {i}: a unitary of size {len(m)} in a space of dimension {n}")
+            re_ = [[num(x) for x in r[0]] for r in m]; im_ = [[num(x) for x in r[1]] for r in m]
+            for a in range(n):                                   # U†U = I, exactly: sum_k conj(U[k][a]) * U[k][b]
+                for b in range(n):
+                    rr = sum((re_[k][a] * re_[k][b] + im_[k][a] * im_[k][b] for k in range(n)), num(0))
+                    ii = sum((re_[k][a] * im_[k][b] - im_[k][a] * re_[k][b] for k in range(n)), num(0))
+                    if rr != num(int(a == b)) or ii != num(0):
+                        raise ValueError(f"`evolution`, step {i}: the matrix is not unitary (U†U differs from 1 at row {a + 1}, column {b + 1}). "
+                                         f"An absorber or a loss is not a non-unitary step: declare one more level and a unitary on it")
+            mats.append((t, re_, im_))
+        def back(v, re_, im_):                                   # U†v: w[a] = sum_k conj(U[k][a]) * v[k]
+            vr, vi = v[:n], v[n:]
+            if MUTANT_EVOLUTION_TRANSPOSE: re_ = [list(c) for c in zip(*re_)]; im_ = [list(c) for c in zip(*im_)]
+            wr = [sum((re_[k][a] * vr[k] + im_[k][a] * vi[k] for k in range(n)), num(0)) for a in range(n)]
+            wi = [sum((re_[k][a] * vi[k] - im_[k][a] * vr[k] for k in range(n)), num(0)) for a in range(n)]
+            return wr + wi
+        for a in list(L.atom):
+            t = timed.get(a)
+            if t is None: continue
+            through = [z for z in mats if z[0] < t]              # asked AT the moment `after`: before the step
+            for _, re_, im_ in (through if MUTANT_EVOLUTION_ORDER else reversed(through)):   # the last step is undone first
+                L.atom[a] = S.rref([back(list(v), re_, im_) for v in L.atom[a]])
+        return L
+    bare = [str(t) for t, _, _, g in steps if not g]
+    info = {"steps": [{"after": str(t), "ground": g or None} for t, _, _, g in steps],
+            "pulled_back": {a: [str(z[0]) for z in steps if z[0] < t] for a, t in sorted(timed.items())
+                            if t is not None and any(z[0] < t for z in steps)},
+            "not_grounded": bare,
+            "reading": "a question asked later than a step is read pulled back through it (U†S): the record is judged on "
+                       "these subspaces, not on the ones written in the rows"}
+    return make, info
+
+MUTANT_HISTORY_NO_UNION = False   # TEST-ONLY sabotage: every counted record claim gets the whole confidence to itself
+
+
+def _history_counts(doc):
+    """COUNTS ON CLAIMS ABOUT A RECORD (2026-12-17; Logik2's entry of 12-02: survey order effects - "yes to A, then no
+    to B" was counted in n interviews, and the judge compared nothing: counts lived on rows of ONE moment only).
+    "history_counts": [{"claim": "a & ~b", "counts": "20/447", "ground": a witness}, ...] - each claim is a statement
+    about the record of the document's measurements; it was seen to hold k times in n runs of that sequence.
+    Each claim is judged by the WHOLE judge as the document's claim would be (nothing is recomputed here), and its
+    sequential probability - exact in one state, an enclosure on a wider knowledge - is set against the interval of
+    the counts (Hoeffding, rounded outward; the claims hold together at the confidence - the union bound).
+    -> {"confidence", "claims": [...], "verdict": "CONFLICT AT c" | "AGREES AT c" | "NOT COMPARED", ...}. The
+    document's own verdict is not touched: this is a layer beside it."""
+    hc = doc.get("history_counts")
+    try:
+        if not isinstance(hc, list) or not hc or len(hc) > 32: raise ValueError("`history_counts` is a list of 1 to 32 counted claims")
+        conf = str(doc.get("confidence") if doc.get("confidence") is not None else "0.99").strip(); delta = stats.confidence(conf)
+        base = {k: v for k, v in doc.items() if k not in ("history_counts", "functional", "data", "entanglement")}
+        share = delta if MUTANT_HISTORY_NO_UNION else delta / len(hc)
+        out, bad, seen, bare = [], [], 0, []
+        for i, e in enumerate(hc):
+            if not isinstance(e, dict) or not isinstance(e.get("claim"), str) or not e["claim"].strip():
+                raise ValueError(f"history_counts[{i}]: a counted claim is {{'claim': 'a & ~b', 'counts': 'k/n'}}")
+            m_ = re.fullmatch(r"(\d+)\s*/\s*(\d+)", str(e.get("counts") if e.get("counts") is not None else "").strip())
+            if not m_ or int(m_.group(2)) == 0 or int(m_.group(1)) > int(m_.group(2)):
+                raise ValueError(f"history_counts[{i}]: counts {e.get('counts')!r} are not 'k/n' with 0 <= k <= n and n > 0")
+            k_, n_ = int(m_.group(1)), int(m_.group(2)); lo, hi = stats.interval(k_, n_, share)
+            S9 = 10 ** 9; d9 = lambda v: f"{v // S9}.{v % S9:09d}"
+            ent = {"claim": e["claim"].strip(), "counts": f"{k_}/{n_}", "interval": [d9((lo * S9).__floor__()), d9((hi * S9).__ceil__())]}
+            if not str(e.get("ground") or "").strip(): bare.append(i)
+            r = _run_once(dict(base, claim=e["claim"]))
+            qq = (r.get("report") or {}).get("qz") if r.get("ok") else None
+            if not isinstance(qq, dict):
+                raise ValueError(f"history_counts[{i}]: the claim {e['claim']!r} is refused by the judge: "
+                                 + "; ".join(str(x.get("hint") or x) for x in (r.get("issues") or [])[:2]))
+            if "history" not in qq:
+                raise ValueError(f"history_counts[{i}]: {e['claim']!r} is not a claim about a record (no measurement with a moment in it): "
+                                 "counts of one moment are written on the row")
+            pr = qq.get("probability") or {}
+            if pr.get("exact") is not None:
+                p = number(pr["exact"]); ent["exact"] = pr["exact"]
+                if isinstance(p, Fr): apart = p < lo or p > hi
+                else:
+                    apart = False
+                    for digits in (12, 30, 60):
+                        p_lo, p_hi = p.approx(digits)
+                        if p_hi < lo or p_lo > hi: apart = True
+                        if apart or (lo <= p_lo and p_hi <= hi): break
+                ent["inside"] = not apart; seen += 1
+            elif pr.get("within") is not None:
+                w_lo, w_hi = Fr(pr["within"][0]), Fr(pr["within"][1]); ent["within"] = pr["within"]
+                apart = w_hi < lo or w_lo > hi                       # no state of the knowledge gives a value in the interval
+                ent["inside"] = None if not apart else False; seen += 1
+                if not apart: ent["says"] = "the two ranges meet: some state of the knowledge agrees with the counts - nothing is contradicted, nothing confirmed"
+            else:
+                ent["not_compared"] = str(qq.get("verdict")); apart = False
+            if apart: bad.append(ent["claim"])
+            out.append(ent)
+        res = {"confidence": conf, "claims": out,
+               "rule": f"Hoeffding's bound, rounded outward; the {len(hc)} interval(s) hold together at this confidence (union bound)",
+               "assumes": "the runs are independent and alike, each a run of the whole sequence as the document writes it",
+               "standing": "documented" if not bare else f"on credit: the counted claims {bare} name no ground (the survey, the log)"}
+        if bad:
+            res["verdict"] = f"CONFLICT AT {conf}"
+            res["note"] = ("the counts exclude the sequential probability of " + ", ".join(repr(c) for c in bad) + ": the preparation, a declared "
+                           "question, the order of the measurements, the reading of a question as a projection, or the counts are wrong - "
+                           "the judge cannot say which")
+        elif seen and all(c.get("inside") is True for c in out): res["verdict"] = f"AGREES AT {conf}"
+        elif seen: res["verdict"] = f"NOT CONTRADICTED AT {conf}"
+        else: res["verdict"] = "NOT COMPARED: no counted claim has a sequential probability in this document"
+        return res
+    except ValueError as e:
+        return {"verdict": "REFUSED", "note": str(e)}
 
 
 def _counts_door(doc):
@@ -470,8 +635,14 @@ def _layers(doc):
     try: timed = [a for a in obs if functional.when(rows[a]) is not None]
     except functional.Refused as e:
         out["verdict"] = "REFUSED"; out["note"] = str(e); return r
+    try: evo = _evolution(doc, rows)
+    except ValueError as e:
+        out["verdict"] = "REFUSED"; out["note"] = str(e); return r
+    if evo and not timed:
+        out["verdict"] = "REFUSED"; out["note"] = "`evolution` is declared and no QUESTION has a moment (`at`): there is nothing asked after a step"; return r
     if timed:
-        hs = histories.layer(rows, obs, cases, claim_atoms, Lattice)
+        hs = histories.layer(rows, obs, cases, claim_atoms, evo[0] if evo else Lattice)
+        if evo and "stop" not in hs: hs["evolution"] = evo[1]
         if "stop" in hs:
             out["verdict"], out["note"] = hs["stop"]; return r
         out["history"] = hs; lat = hs["verdict"]; prob = hs["probability"]
@@ -495,6 +666,9 @@ def _layers(doc):
         out["declarations"] = {"used": used, "not_grounded": bare}
         out["standing"] = ("grounded in the kernel" if out["strict"] else "grounded" if not bare else
                            f"on credit: the observables of {bare} are declared, not grounded")
+        if evo and evo[1]["not_grounded"] and not out["strict"]:
+            say = f"the evolution after the moment(s) {evo[1]['not_grounded']} is declared, not grounded"
+            out["standing"] = f"on credit: {say}" if out["standing"] == "grounded" else out["standing"] + f"; {say}"
         # ERASED RECORDS: what the claim is worth at the END of the run, by the kernel's own stamps (zredeem)
         if hs.get("erased"):
             from zredeem import stamp as _stamp, ceiling as _ceiling
@@ -728,6 +902,106 @@ def _layers(doc):
     if bad: out["CONTRADICTION"] = bad
     return r
 
+MUTANT_MIXTURE_WEIGHTS = False    # TEST-ONLY sabotage: every component of a mixture is counted with the same weight
+MAX_MIX = 8
+
+def _mixture(doc, r):
+    """A MIXED STATE AS AN ENSEMBLE (2026-12-17; the shape agreed with Logic2). `state`: {"mixture": [{"weight": "1/3",
+    "vector": "1 0"}, ...], "ground": the witness} - the system was prepared in one of these vectors, with these
+    chances. An ensemble is a state by construction (nothing to check for positivity). Nothing new is computed: the
+    document is judged once per component, the component standing as the preparation, and the answers are put together:
+      the lattice verdict - true when every component says true, false when every one says false, else undetermined.
+        That is the verdict on the SUPPORT of the state (the span of the vectors): it does not depend on the weights,
+        and it is the same for every way of writing the same state as a mixture;
+      the probability - the weighted sum of the components' exact probabilities (linear in the state).
+    The weights are data about the preparation, with a ground of their own: without it the answer is on credit.
+    Refused by form: a weight that is zero or negative (a vector of weight zero would widen the span and is no part of
+    the state), weights that do not sum to 1; and, until a document asks for them: settled questions beside a mixture
+    (which is meant - the state given the answer, or a contradiction?), degrees or counts on rows, a functional,
+    counted claims about a record, runs. Writes into r's report in place."""
+    q = (r.get("report") or {}).get("qz") if r.get("ok") and isinstance(r.get("report"), dict) else None
+    if not isinstance(q, dict) or "verdict" not in q or q.get("verdict") == "REFUSED": return
+    def refuse(note):
+        for k_ in ("lattice", "probability", "history", "conflict", "epochs", "until"): q.pop(k_, None)
+        q["lattice"] = None; q["probability"] = None; q["verdict"] = "REFUSED"; q["note"] = note; q.pop("standing", None)
+    st = doc["state"]
+    mix = st.get("mixture") if isinstance(st, dict) else None
+    if not isinstance(mix, list) or not mix or len(mix) > MAX_MIX or not all(isinstance(x, dict) for x in mix):
+        return refuse(f"`state`: {{\"mixture\": [1 to {MAX_MIX} of {{\"weight\": \"1/3\", \"vector\": \"1 0\"}}], \"ground\": the witness}}")
+    ws = []
+    for i, x in enumerate(mix, 1):
+        try: w = Fr(str(x.get("weight")).strip())
+        except (ValueError, ZeroDivisionError): return refuse(f"`state`, component {i}: the weight {x.get('weight')!r} is not a rational number (1/3, 0.25)")
+        if w <= 0: return refuse(f"`state`, component {i}: the weight {w} is not positive - a component of weight zero is no part of the "
+                                 f"state (its vector would only widen the span), and a negative weight is no chance")
+        v = x.get("vector")
+        if not isinstance(v, str) or not v.strip() or ";" in v: return refuse(f"`state`, component {i}: `vector` is ONE vector (\"1 0\", \"1/2r2 0:1/2r2\")")
+        ws.append((w, v.strip()))
+    if sum(w for w, _ in ws) != 1: return refuse(f"`state`: the weights sum to {sum(w for w, _ in ws)}, not to 1")
+    rows = [x for x in doc.get("rows") or [] if isinstance(x, dict)]
+    asks = lambda x: any(isinstance(x.get(k_), str) and x[k_].strip() for k_ in ("observable", "subspace"))
+    settled = [x.get("name") for x in rows if asks(x) and x.get("status") in ("verified", "refuted")]
+    if settled: return refuse(f"a mixture beside settled questions {settled}: not read yet (the state GIVEN these answers, or a "
+                              f"preparation that contradicts them - the document must say which; write the state the rows leave)")
+    data = [x.get("name") for x in rows if asks(x) and any(str(x.get(k_) or "").strip() for k_ in ("degree", "counts", "run"))]
+    if data: return refuse(f"a mixture beside rows with a degree, counts or runs {data}: not compared yet")
+    for k_ in ("functional", "history_counts"):
+        if doc.get(k_) is not None: return refuse(f"a mixture beside `{k_}`: not read yet by that layer")
+    if q.get("strict"):                                   # the kernel's own verdict holds in every state: nothing to add
+        q["mixture"] = {"components": len(ws), "note": "the kernel's verdict holds in every state: the mixture is not used"}; return
+    names = {x.get("name") for x in rows}; g = str(st.get("ground") or "").strip() if isinstance(st, dict) else ""
+    base = {k_: v_ for k_, v_ in doc.items() if k_ != "state"}; parts = []
+    for i, (w, v) in enumerate(ws, 1):
+        nm = next(n_ for n_ in (f"qzmix{i}" + "x" * k_ for k_ in range(99)) if n_ not in names)
+        prep = {"name": nm, "means": f"component {i} of the declared mixture", "subspace": v, "status": "verified",
+                "ground": g or "declared-mixture", "observable_ground": g or "declared-mixture"}
+        ri = _run_epochs(dict(base, rows=rows + [prep]))
+        qi = (ri.get("report") or {}).get("qz") if ri.get("ok") and isinstance(ri.get("report"), dict) else None
+        if not isinstance(qi, dict): return refuse(f"`state`, component {i}: the document with this component as its preparation is refused: {ri.get('issues')}")
+        if qi.get("verdict") in ("REFUSED", "INCONSISTENT") or qi.get("epochs") or qi.get("until"):
+            return refuse(f"`state`, component {i} ({v}): " + (qi.get("note") or "a verdict that changes with an event (epochs): not read with a mixture yet"))
+        lat = (qi.get("history") or {}).get("verdict") or (qi.get("lattice") or {}).get("verdict")
+        if lat not in ("true", "false", "undetermined"):
+            return refuse(f"`state`, component {i} ({v}): the answer {lat!r} is not a verdict about one state or one record: not read with a mixture yet")
+        ex = (qi.get("probability") or {}).get("exact") or {"true": "1", "false": "0"}.get(lat)
+        parts.append((w, v, lat, ex, qi))
+    lats = {p_[2] for p_ in parts}
+    lat = "true" if lats == {"true"} else "false" if lats == {"false"} else "undetermined"
+    prob = None
+    if all(p_[3] is not None for p_ in parts):
+        tot = R23.of(Fr(0))
+        for w, _, _, ex, _ in parts: tot = tot + R23.of(number(ex)) * R23.of(Fr(1, len(parts)) if MUTANT_MIXTURE_WEIGHTS else w)
+        prob = str(tot)
+    first = parts[0][4]; timed = bool(first.get("history"))
+    verdicts = {p_[4]["verdict"] for p_ in parts}
+    if len(verdicts) == 1 and lat != "undetermined": v_ = verdicts.pop()
+    elif lat == "true": v_ = "TRUE IN EVERY RECORD" if timed else "TRUE IN THE LATTICE"
+    elif lat == "false": v_ = "FALSE IN EVERY RECORD" if timed else "FALSE IN THE LATTICE"
+    else: v_ = "OPEN" + (f" (probability {prob})" if prob is not None else "")
+    for k_ in ("conflict",): q.pop(k_, None)
+    q["verdict"] = v_
+    q["lattice"] = {"verdict": lat, "given": "the support of the declared mixture (the span of its vectors)"}
+    try:
+        Ls = Lattice({i: ("subspace", v) for i, (_, v) in enumerate(ws)}); sup = ()
+        for i in range(len(ws)): sup = Ls.S.join(sup, Ls.atom[i])
+        q["lattice"].update(knowledge_dimension=len(sup) // 2, space_dimension=Ls.dim)
+    except ValueError: pass
+    q["probability"] = {"exact": prob} if prob is not None else None
+    if timed: q["history"] = dict(first["history"], verdict=lat, probability=({"exact": prob} if prob is not None else {}),
+                                  note="one component's record layer is shown; the verdict and the probability are the mixture's")
+    cs = first.get("standing") or "grounded"
+    say = "the mixture (its vectors and weights) is declared, not grounded"
+    q["standing"] = cs if g else (f"on credit: {say}" if cs == "grounded" else f"{cs}; {say}")
+    if first.get("declarations"):
+        d_ = first["declarations"]                       # the component rows are the judge's own: not named
+        q["declarations"] = {k_: [a for a in v2 if not str(a).startswith("qzmix")] for k_, v2 in d_.items() if isinstance(v2, list)}
+    q["mixture"] = {"components": [{"weight": str(w), "vector": v, "verdict": l_, "probability": ex} for w, v, l_, ex, _ in parts],
+                    "ground": g or None,
+                    "reading": "judged once per component; the lattice verdict is the verdict on the SUPPORT of the state - the same for "
+                               "every way of writing the same state as a mixture, and independent of the weights; the probability is "
+                               "the weighted sum (linear in the state)"}
+    q["note"] = ((q["note"] + "; ") if q.get("note") else "") + "the state is a declared mixture (`mixture`)"
+
 def run(doc):
     """The QZ judge (see `_run_epochs`). On top of it, what a reader of the answer needs first (2026-11-29, Logic2's probe):
     the kernel's warning W_QZ_FIELD - one for every row that carries a quantum field, expected here - is folded into ONE
@@ -736,6 +1010,7 @@ def run(doc):
     doc, refusal = _door(doc)
     if refusal: return refusal
     r = _run_epochs(doc)
+    if isinstance(doc, dict) and doc.get("state") is not None: _mixture(doc, r)
     iss = r.get("issues")
     if isinstance(iss, list):
         mine = [i for i in iss if isinstance(i, dict) and i.get("code") == "W_QZ_FIELD"]
@@ -761,8 +1036,22 @@ def _run_epochs(doc):
     # A LINEAR FUNCTIONAL of the questions' outcomes (functional.py): an inequality between averages, both sides exact
     if isinstance(q, dict) and isinstance(doc.get("functional"), str) and doc["functional"].strip():
         rows_ = {x["name"]: x for x in doc.get("rows") or [] if isinstance(x, dict) and isinstance(x.get("name"), str)}
-        q["functional"] = functional.layer(doc["functional"], rows_, Lattice, number, formalize, atoms, MAX_DIM,
-                                           doc.get("data"), doc.get("confidence"))
+        try: evo_ = _evolution(doc, rows_)
+        except ValueError as e: evo_ = str(e)
+        if isinstance(evo_, str): q["functional"] = {"verdict": "REFUSED", "note": evo_}
+        else:
+            q["functional"] = functional.layer(doc["functional"], rows_, evo_[0] if evo_ else Lattice, number, formalize, atoms,
+                                               MAX_DIM, doc.get("data"), doc.get("confidence"))
+            if evo_ and isinstance(q["functional"], dict):
+                q["functional"]["evolution"] = evo_[1]
+                if evo_[1]["not_grounded"] and isinstance(q["functional"].get("standing"), str):
+                    q["functional"]["standing"] += f"; the evolution after the moment(s) {evo_[1]['not_grounded']} is declared, not grounded"
+    if isinstance(q, dict) and doc.get("history_counts") is not None:
+        q["history_counts"] = _history_counts(doc)
+    # IS A TWO-QUBIT STATE ENTANGLED, from published coefficients with their errors (entangle.py, 2026-12-17)
+    if isinstance(q, dict) and doc.get("entanglement") is not None:
+        import entangle
+        q["entanglement"] = entangle.layer(doc["entanglement"], doc.get("confidence"))
     eps = rep.get("epoch") if isinstance(rep, dict) else None
     if not isinstance(q, dict) or not isinstance(eps, list) or not eps:
         return r
@@ -787,10 +1076,19 @@ def _run_epochs(doc):
                  "probability": q2.get("probability"), "standing": q2.get("standing")}
         ent = {"event": e.get("event"), "expires": sorted(gone), "kernel_after": e.get("after"), "after": after,
                "survives": after["verdict"] == q.get("verdict") and after["lattice"] == (q.get("lattice") or {}).get("verdict")}
+        # A CLAIM THAT COMPARES NUMBERS (2026-12-17; the kernel's clock reads such claims since ZTL 775397d, its entry
+        # carries "floor": "numeric"). The QZ layers have NO verdict for it (the kernel's report only), so "the same
+        # verdict before and after" compared two empty words and said `survives: true` where the kernel's own epoch
+        # said the claim falls to ON CREDIT (MEASURED 2026-12-08 by Logic2, again 2026-12-17). There the kernel's
+        # reading is the only one: `survives` is the kernel's, and the entry says whose floor it is.
+        numeric = e.get("floor") == "numeric" and not MUTANT_EPOCH_NUMERIC
+        if numeric:
+            ent["floor"] = "numeric"; ent["survives"] = bool(e.get("survives"))
         # the kernel's own epoch reading and the kernel judged again without the expired rows must be one verdict
+        # (for a numeric entry the epoch's "verdict" is the numeric DISPOSITION, the judge's a letter: not compared)
         k_after = (e.get("after") or {}).get("verdict")
         k_again = ((rep2 or {}).get("judge") or {}).get("verdict")
-        if k_after is not None and k_again is not None and k_after != k_again:
+        if not numeric and k_after is not None and k_again is not None and k_after != k_again:
             bad.append(f"after {e.get('event')}: the kernel's epoch says {k_after}, judged again without the expired rows it says {k_again}")
         if q2.get("CONTRADICTION"): bad.append(f"after {e.get('event')}: " + "; ".join(q2["CONTRADICTION"]))
         if not ent["survives"]: until.append(e.get("event"))
@@ -807,6 +1105,7 @@ SETTLED = ("EARNED", "REFUTED", "TRUE IN THE LATTICE", "FALSE IN THE LATTICE", "
 MAX_NEXT = 8           # open questions looked at one by one
 MAX_PLAN = 4           # ... and planned together (every way the answers may fall is judged)
 MUTANT_NEXT = False    # TEST-ONLY sabotage: an answer that cannot come is counted as one that settles the claim
+MUTANT_EPOCH_NUMERIC = False   # TEST-ONLY sabotage: a numeric claim beside a clock is read as before 2026-12-17
 
 
 def next_checks(doc):

@@ -317,6 +317,290 @@ for doc, why in (({"rows": BOX, "claim": "b1 & b2"}, "not a verdict about one re
     try: HC.build(doc); ok(False, f"not refused: {why}")
     except C.Refused as e: ok(why in str(e), f"refused for another reason: {e}")
 
+# A MIXTURE (2026-12-17, qz_mcert.py): the components' certificates in one file, the witnesses of `undetermined` named,
+# the weighted sum on integers. Both sides: every certificate passes the kernel, every sabotage is refused.
+import qz_mcert as MC
+def mrow(name, sub, at=None):
+    r = {"name": name, "means": name, "subspace": sub, "status": "unverified"}
+    if at is not None: r["at"] = at
+    return r
+def mix(*ws): return {"mixture": [{"weight": w_, "vector": v_} for w_, v_ in ws], "ground": "the-source"}
+MDOCS = [  # (label, document, verdict, what the file must hold)
+    ("the mixed qubit, z: witnesses a false and a true component",
+     {"rows": [mrow("z", "1 0")], "claim": "z", "state": mix(("1/2", "1 0"), ("1/2", "0 1"))}, "undetermined", ["C2.not_claim", "C1.not_neg"]),
+    ("a mixture inside the claim's subspace: every component",
+     {"rows": [mrow("s", "1 0 0; 0 1 0")], "claim": "s", "state": mix(("1/4", "1 0 0"), ("3/4", "1 1 0"))}, "true", ["C1.verdict", "C2.verdict"]),
+    ("its negation: false in every component",
+     {"rows": [mrow("s", "1 0 0; 0 1 0")], "claim": "~s", "state": mix(("1/4", "1 0 0"), ("3/4", "1 1 0"))}, "false", ["C1.verdict", "C2.verdict"]),
+    ("one undetermined component is both witnesses",
+     {"rows": [mrow("z", "1 0")], "claim": "z", "state": mix(("1/3", "1 0"), ("2/3", "1 1"))}, "undetermined", ["C2.verdict"]),
+    ("three components, the first two true: the witnesses are C3 and C1",
+     {"rows": [mrow("s", "1 0 0; 0 1 0")], "claim": "s", "state": mix(("1/2", "1 0 0"), ("1/4", "0 1 0"), ("1/4", "0 0 1"))}, "undetermined", ["C3.not_claim", "C1.not_neg"]),
+    ("a record on a mixture, with its probability 1/6",
+     {"rows": [mrow("a", "1 0", 1), mrow("b", "1 1", 2)], "claim": "a & b", "state": mix(("1/3", "1 0"), ("2/3", "0 1"))}, "undetermined",
+     ["C1.happens_yes", "C1.happens_no", "C1.probability", "C2.probability", "weighted_sum"]),
+    ("a record certain in every component",
+     {"rows": [mrow("a", "1 0", 1), mrow("b", "1 0", 2)], "claim": "a = b", "state": mix(("1/2", "1 0"), ("1/2", "3 4"))}, "true", ["C1.verdict", "C2.verdict"]),
+]
+with tempfile.TemporaryDirectory() as tmp:
+    for i_, (label, doc, want, holds) in enumerate(MDOCS):
+        try: m_ = MC.build(doc)
+        except C.Refused as e: ok(False, f"mixture, {label}: refused ({e})"); continue
+        text = MC.lean(m_); path = os.path.join(tmp, f"mix{i_}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(m_["verdict"] == want and k["ok"], f"mixture, {label}: verdict {m_['verdict']} (expected {want}), kernel {'ok' if k['ok'] else k['output'][:400]}")
+        ok(all(f"#print axioms Cert.{h_}" in text for h_ in holds), f"mixture, {label}: the file does not name {holds}")
+        print(f"  mixture: {label}: {m_['verdict']}, kernel {'CHECKED' if k['ok'] else 'NOT CHECKED'}  {k['seconds']} s")
+    ok("weighted_sum : (1 * 1 * 3 + 2 * 0 * 6) * 6 = 1 * 18" in MC.lean(MC.build(MDOCS[5][1])), "the weighted sum is written on integers: 1/3 * 1/2 + 2/3 * 0 = 1/6")
+    # the other side: a sabotage that REACHES the kernel must be refused by it
+    for mut, idx in (("sum", 5), ("witness", 0), ("witness", 4)):
+        MC.MUTANT.clear(); MC.MUTANT[mut] = True
+        try: text = MC.lean(MC.build(MDOCS[idx][1]))
+        except C.Refused as e:
+            ok(False, f"sabotage {mut!r} of the mixture ({MDOCS[idx][0]}): stopped in the builder ({e}) - it never reached the kernel"); continue
+        finally: MC.MUTANT.clear()
+        path = os.path.join(tmp, f"mixmut_{mut}_{idx}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(not k["ok"], f"sabotage {mut!r} of the mixture certificate ({MDOCS[idx][0]}) passed the kernel")
+        print(f"  sabotage {mut:8s} (mixture, {MDOCS[idx][0][:40]}): {'refused' if not k['ok'] else 'PASSED (!)'}  {k['seconds']} s")
+MC.MUTANT["drop"] = True                         # a `true` with one component's certificate left out: the builder must not write it
+try: MC.build(MDOCS[1][1]); ok(False, "a verdict true with a component left out was written")
+except C.Refused as e: ok("EVERY component" in str(e), f"refused for another reason: {e}")
+finally: MC.MUTANT.clear()
+for doc, why in (({"rows": [mrow("z", "1 0")], "claim": "z"}, "no `state`"),
+                 ({"rows": [mrow("z", "1 0")], "claim": "z", "state": mix(("1/2", "1 0"), ("1/2", "1/2r2 1/2r2"))}, "component 2"),
+                 ({"rows": [mrow("z", "1 0")], "claim": "z", "state": mix(("1/2", "1 0"), ("2/3", "0 1"))}, "no verdict on a mixture"),
+                 ({"rows": [mrow("a", "1 0", 1)], "claim": "a", "state": mix(("1", "1 0")), "evolution": [{"after": "1/2", "unitary": "0 1; 1 0"}]}, "evolution")):
+    try: MC.build(doc); ok(False, f"mixture certificate not refused: {why}")
+    except C.Refused as e: ok(why in str(e), f"mixture certificate refused for another reason ({why}): {e}")
+
+# EVOLUTION BETWEEN MOMENTS (2026-12-17, qz_ecert.py): the record's certificate on the questions pulled back, and on
+# integers: every step unitary, every pulled question = Wᵀ·O·W. Both sides.
+import qz_ecert as EC
+def erow(name, sub=None, at=None, status="unverified", obs=None):
+    r = {"name": name, "means": name, "status": status}; r["observable" if obs else "subspace"] = obs or sub
+    if at is not None: r["at"] = at
+    if status == "verified": r["ground"] = "run-1"
+    return r
+def est(after, u): return {"after": after, "unitary": u, "ground": "the-table"}
+ER_, ES_, ESW = "3/5 4/5; -4/5 3/5", "1 0; 0 0:1", "0 0 1; 0 1 0; 1 0 0"      # a rotation that is NOT symmetric; the phase gate; the bomb's exchange
+EDOCS = [  # (label, document, verdict)
+    ("a rotation, the question (3,4) after it", {"rows": [erow("st", "1 0", status="verified"), erow("c", "3 4", 2)], "claim": "c", "evolution": [est(1, ER_)]}, "undetermined"),
+    ("a rotation, the question (3,-4): certain", {"rows": [erow("st", "1 0", status="verified"), erow("c", "3 -4", 2)], "claim": "c", "evolution": [est(1, ER_)]}, "true"),
+    ("a rotation, the question (4,3): never", {"rows": [erow("st", "1 0", status="verified"), erow("c", "4 3", 2)], "claim": "c", "evolution": [est(1, ER_)]}, "false"),
+    ("the bomb tester: D clicked, so the other arm", {"rows": [erow("pre", "1 1 0", status="verified"), erow("low", "0 1 0", 1), erow("D", "1 -1 0", 2, "verified")],
+                                                    "claim": "low", "evolution": [est(1, ESW)]}, "true"),
+    ("two steps that do not commute", {"rows": [erow("st", "1 0", status="verified"), erow("a", "1 0", 1), erow("c", "1 1", 3)], "claim": "a & c",
+                                       "evolution": [est(1, ER_), est(2, ES_)]}, "undetermined"),
+    ("Pauli questions through a step", {"rows": [erow("z1", at=1, obs="Z"), erow("x2", at=2, obs="X")], "claim": "x2 = z1", "evolution": [est(1, "0 1; 1 0")]}, "undetermined"),
+    ("a step before the first question and one between", {"rows": [erow("st", "1 0", status="verified"), erow("a", "1 0", 1), erow("b", "3 4", 2)], "claim": "a | b",
+                                                          "evolution": [est("1/2", ER_), est("3/2", ER_)]}, "undetermined"),
+]
+with tempfile.TemporaryDirectory() as tmp:
+    for i_, (label, doc, want) in enumerate(EDOCS):
+        try: m_ = EC.build(doc)
+        except C.Refused as e: ok(False, f"evolution, {label}: refused ({e})"); continue
+        text = EC.lean(m_); path = os.path.join(tmp, f"evo{i_}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(m_["verdict"] == want and k["ok"], f"evolution, {label}: verdict {m_['verdict']} (expected {want}), kernel {'ok' if k['ok'] else k['output'][:400]}")
+        ok(all(f"#print axioms Cert.unitary_{s_['i']}" in text and f"#print axioms Cert.counitary_{s_['i']}" in text and f"#print axioms Cert.step_{s_['i']}" in text for s_ in m_["steps"]) and all(f"#print axioms Cert.pulled_{p_['node']}" in text and f"#print axioms Cert.orig_{p_['node']}" in text for p_ in m_["pulls"])
+           and len(m_["pulls"]) >= 1, f"evolution, {label}: the file does not name every step and every pull-back")
+        print(f"  evolution: {label}: {m_['verdict']}, {len(m_['steps'])} step(s), {len(m_['pulls'])} pulled, kernel {'CHECKED' if k['ok'] else 'NOT CHECKED'}  {k['seconds']} s")
+    ok("def W_" in (t_ := EC.lean(EC.build(EDOCS[4][1]))) and "(zmm l U_2 U_1)" in t_, "two steps: W is the later step times the earlier one")
+    # the other side: each sabotage REACHES the kernel and is refused there
+    for mut, idx in (("transpose", 0), ("transpose", 4), ("order", 4), ("orig", 0), ("unitary", 0)):
+        EC.MUTANT.clear(); EC.MUTANT[mut] = True
+        try: text = EC.lean(EC.build(EDOCS[idx][1]))
+        except C.Refused as e:
+            ok(False, f"sabotage {mut!r} of the evolution ({EDOCS[idx][0]}): stopped in the builder ({e}) - it never reached the kernel"); continue
+        finally: EC.MUTANT.clear()
+        path = os.path.join(tmp, f"evomut_{mut}_{idx}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(not k["ok"], f"sabotage {mut!r} of the evolution certificate ({EDOCS[idx][0]}) passed the kernel")
+        print(f"  sabotage {mut:9s} (evolution, {EDOCS[idx][0][:36]}): {'refused' if not k['ok'] else 'PASSED (!)'}  {k['seconds']} s")
+    # the transposition is INVISIBLE on a symmetric step (Logic2): on the bomb's exchange the same sabotage passes - which is why the rotation is here
+    EC.MUTANT["transpose"] = True
+    try: text = EC.lean(EC.build(EDOCS[3][1]))
+    finally: EC.MUTANT.clear()
+    path = os.path.join(tmp, "evomut_sym.lean")
+    with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+    ok(C.kernel_check(path)["ok"], "the transposition on a SYMMETRIC step should be invisible (it is the same matrix)")
+for doc, why in (({"rows": [erow("st", "1 0", status="verified"), erow("c", "1 0", 2)], "claim": "c"}, "no `evolution`"),
+                 ({"rows": [erow("st", "1 0", status="verified"), erow("c", "1 0", 2)], "claim": "c", "evolution": [est(1, "1/2r2 1/2r2; 1/2r2 -1/2r2")]}, "square roots"),
+                 ({"rows": [erow("st", "1 0", status="verified"), erow("c", "1 0", 2)], "claim": "c", "evolution": [est(1, "1 1; 0 1")]}, "no record with evolution"),
+                 ({"rows": [erow("c", "1 0", 2)], "claim": "c", "evolution": [est(1, ER_)], "state": {"mixture": [{"weight": "1", "vector": "1 0"}]}}, "beside a mixture")):
+    try: EC.build(doc); ok(False, f"evolution certificate not refused: {why}")
+    except C.Refused as e: ok(why in str(e), f"evolution certificate refused for another reason ({why}): {e}")
+try: HC.build(EDOCS[0][1]); ok(False, "qz_hcert took a document with evolution")
+except C.Refused as e: ok("qz_ecert.py" in str(e), f"qz_hcert does not point to qz_ecert: {e}")
+
+# A FUNCTIONAL FROM DATA AGAINST THE CLASSICAL RANGE (2026-12-17, qz_icert.py): the arithmetic of the interval on integers,
+# the multiple of sigma certified (Logic2's catch), Hoeffding's width through a partial sum of exp. Both sides.
+import qz_icert as IC
+def irow(name, obs): return {"name": name, "means": name, "observable": obs, "status": "unverified"}
+IR = [irow("x1", "XII"), irow("x2", "IXI"), irow("x3", "IIX"), irow("y1", "YII"), irow("y2", "IYI"), irow("y3", "IIY"),
+      {"name": "ghz", "means": "ghz", "subspace": "1 0 0 0 0 0 0 1", "status": "verified", "ground": "run-1"}]
+IF_ = "x1*x2*x3 - x1*y2*y3 - y1*x2*y3 - y1*y2*x3"; IT = ["x1*x2*x3", "x1*y2*y3", "y1*x2*y3", "y1*y2*x3"]
+def iest(sig, rule="gaussian", cov=None, v=("0.94", "-0.94", "-0.94", "-0.94")):
+    d_ = {"estimates": [dict({"term": t_, "value": v_, "ground": "record-1"}, **({"sigma": sig} if sig else {})) for t_, v_ in zip(IT, v)], "rule": rule}
+    if cov: d_["covariance"] = cov
+    return d_
+def icnt(e1, o1, e2, o2):
+    c_ = lambda ev, od: {"000": ev, "011": ev, "101": ev, "110": ev, "001": od, "010": od, "100": od, "111": od}
+    return [{"measures": m_, "counts": k_, "ground": "job-1"} for m_, k_ in ((["x1", "x2", "x3"], c_(e1, o1)), (["x1", "y2", "y3"], c_(o2, e2)),
+                                                                             (["y1", "x2", "y3"], c_(o2, e2)), (["y1", "y2", "x3"], c_(o2, e2)))]
+def idoc(data, conf="0.99", f=IF_): return {"rows": IR, "claim": "x1 | ~x1", "functional": f, "data": data, "confidence": conf}
+ICOV = [[("0.0004" if i_ == j_ else "0.0001") for j_ in range(4)] for i_ in range(4)]
+IDOCS = [  # (label, document, verdict)
+    ("Mermin from estimates, gaussian, no covariance", idoc(iest("0.02")), "above"),
+    ("the same numbers by chebyshev: nothing shown", idoc(iest("0.05", "chebyshev")), "not shown"),
+    ("chebyshev with small errors, 95%", idoc(iest("0.01", "chebyshev"), "0.95"), "above"),
+    ("estimates with a covariance", idoc(iest(None, "gaussian", ICOV)), "above"),
+    ("estimates below the minimum", idoc(iest("0.02", v=("-0.94", "0.94", "0.94", "0.94"))), "below"),
+    ("Mermin from counts", idoc(icnt(240, 10, 240, 10)), "above"),
+    ("counts that show nothing", idoc(icnt(130, 120, 130, 120)), "not shown"),
+    ("counts, coefficients with denominators, 90%", idoc(icnt(245, 5, 245, 5), "90%", "1/2 x1*x2*x3 - 1/2 x1*y2*y3 - 1/2 y1*x2*y3 - 1/2 y1*y2*x3 + 1/3"), "above"),
+]
+with tempfile.TemporaryDirectory() as tmp:
+    for i_, (label, doc, want) in enumerate(IDOCS):
+        try: m_ = IC.build(doc)
+        except C.Refused as e: ok(False, f"data, {label}: refused ({e})"); continue
+        text = IC.lean(m_); path = os.path.join(tmp, f"iv{i_}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(m_["verdict"] == want and k["ok"], f"data, {label}: verdict {m_['verdict']} (expected {want}), kernel {'ok' if k['ok'] else k['output'][:400]}")
+        need = ["estimate", "interval", "data_verdict", "classical"] + (["sigma", "quantile"] if m_["kind"] == "estimates" else ["halfwidth"] + [f"hoeffding_{e_['k']}" for e_ in m_["exps"]])
+        ok(all(f"#print axioms Cert.{x_}\n" in text for x_ in need), f"data, {label}: the file does not name every step ({need})")
+        print(f"  data: {label}: {m_['verdict']} at {m_['conf']}, [{float(m_['lo']):.4f}, {float(m_['hi']):.4f}], kernel {'CHECKED' if k['ok'] else 'NOT CHECKED'}  {k['seconds']} s")
+    # the other side: each sabotage REACHES the kernel and is refused there
+    for mut, idx in (("quantile", 0), ("quantile", 2), ("sigma", 0), ("sigma", 3), ("estimate", 0), ("compare", 0), ("compare", 1), ("compare", 4),
+                     ("union", 5), ("mean", 5), ("compare", 6)):
+        IC.MUTANT.clear(); IC.MUTANT[mut] = True
+        try: text = IC.lean(IC.build(IDOCS[idx][1]))
+        except C.Refused as e:
+            ok(False, f"sabotage {mut!r} of the data certificate ({IDOCS[idx][0]}): stopped in the builder ({e}) - it never reached the kernel"); continue
+        finally: IC.MUTANT.clear()
+        path = os.path.join(tmp, f"ivmut_{mut}_{idx}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        bad = [x_.split("'")[1] for x_ in k["output"].splitlines() if "error" in x_ and "Cert." in x_] if not k["ok"] else []
+        ok(not k["ok"], f"sabotage {mut!r} of the data certificate ({IDOCS[idx][0]}) passed the kernel")
+        print(f"  sabotage {mut:9s} (data, {IDOCS[idx][0][:40]}): {'refused' if not k['ok'] else 'PASSED (!)'}  {k['seconds']} s")
+    # THE TABLE'S QUANTILE (2.5759 sigmas at 99%) is not the bound's: the kernel must refuse exactly `quantile` and keep the rest
+    IC.MUTANT["quantile"] = True
+    try: text = IC.lean(IC.build(IDOCS[0][1]))
+    finally: IC.MUTANT.clear()
+    path = os.path.join(tmp, "ivq.lean")
+    with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+    k = C.kernel_check(path); held = [x_.split("'")[1] for x_ in k["output"].splitlines() if x_.startswith("'Cert.") and x_.endswith("does not depend on any axioms")]
+    ok(not k["ok"] and "Cert.quantile" not in held and "Cert.estimate" in held and "Cert.sigma" in held,
+       f"the table's quantile: the kernel should refuse `quantile` alone: {k['output'][:300]}")
+for doc, why in ((dict(idoc(None)), "no `data`"),
+                 ({"rows": IR, "claim": "x1 | ~x1", "functional": "x1*x2*x3", "confidence": "0.99",
+                   "data": [{"measures": ["x1", "x2", "x3"], "counts": {"000": 50, "011": 50}, "ground": "j"}]}, None)):
+    if why is None:
+        r_ = IC.J.run(doc)["report"]["qz"]["functional"].get("data") or {}
+        if "tautology" not in r_: continue
+        why = "tautologies"
+    doc = {k_: v_ for k_, v_ in doc.items() if v_ is not None}
+    try: IC.build(doc); ok(False, f"data certificate not refused: {why}")
+    except C.Refused as e: ok(why in str(e), f"data certificate refused for another reason ({why}): {e}")
+
+# COUNTED CLAIMS ABOUT A RECORD (2026-12-17, qz_ncert.py): each claim's own record certificate (its probability), and on
+# integers Hoeffding's width with the union bound, the interval of the counts, and where the probability lies. Both sides.
+import qz_ncert as NC
+def nrow(name, sub, at=None, status="unverified"):
+    r_ = {"name": name, "means": name, "subspace": sub, "status": status}
+    if at is not None: r_["at"] = at
+    if status == "verified": r_["ground"] = "prepared"
+    return r_
+NAB = [nrow("st", "1 2 0", status="verified"), nrow("a", "1 0 0", 1), nrow("b", "1 1 0", 2)]          # a asked first: P(a & ~b) = 1/10
+NBA = [nrow("st", "1 2 0", status="verified"), nrow("b", "1 1 0", 1), nrow("a", "1 0 0", 2)]          # b asked first: P(a & ~b) = 1/20
+def ndoc(rows_, hc, **kw): return dict({"rows": rows_, "claim": "a", "history_counts": [{"claim": c_, "counts": k_, "ground": "survey-1"} for c_, k_ in hc]}, **kw)
+NDOCS = [  # (label, document, verdict)
+    ("two counted claims agree", ndoc(NAB, [("a & ~b", "100/1000"), ("a & b", "105/1000")]), "agrees"),
+    ("counts far above the probability", ndoc(NAB, [("a & ~b", "300/1000")]), "conflict"),
+    ("the order of the questions decides", ndoc(NBA, [("a & ~b", "2000/20000")]), "conflict"),
+    ("the same counts in the other order agree", ndoc(NAB, [("a & ~b", "2000/20000")]), "agrees"),
+    ("the interval cut at 0", ndoc(NAB, [("a & ~b", "1/2000")]), "conflict"),
+    ("one claim inside, one apart, 95%", ndoc(NAB, [("a & ~b", "100/1000"), ("a & b", "400/1000")], confidence="0.95"), "conflict"),
+]
+with tempfile.TemporaryDirectory() as tmp:
+    for i_, (label, doc, want) in enumerate(NDOCS):
+        try: m_ = NC.build(doc)
+        except C.Refused as e: ok(False, f"counted claims, {label}: refused ({e})"); continue
+        text = NC.lean(m_); path = os.path.join(tmp, f"nc{i_}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(m_["verdict"] == want and k["ok"], f"counted claims, {label}: verdict {m_['verdict']} (expected {want}), kernel {'ok' if k['ok'] else k['output'][:400]}")
+        ok(all(f"#print axioms Cert.hoeffding_{x_['i']}\n" in text and f"#print axioms Cert.interval_{x_['i']}\n" in text and f"#print axioms Cert.N{x_['i']}.probability" in text
+               and f"#print axioms Cert.{'inside' if x_['inside'] else 'apart'}_{x_['i']}\n" in text for x_ in m_["claims"]), f"counted claims, {label}: the file does not name every step")
+        print(f"  counted claims: {label}: {m_['verdict']} at {m_['conf']}, kernel {'CHECKED' if k['ok'] else 'NOT CHECKED'}  {k['seconds']} s")
+    for mut, idx in (("union", 0), ("interval", 0), ("side", 0), ("side", 1), ("side", 4), ("interval", 2)):
+        NC.MUTANT.clear(); NC.MUTANT[mut] = True
+        try: text = NC.lean(NC.build(NDOCS[idx][1]))
+        except C.Refused as e:
+            ok(False, f"sabotage {mut!r} of the counted claims ({NDOCS[idx][0]}): stopped in the builder ({e}) - it never reached the kernel"); continue
+        finally: NC.MUTANT.clear()
+        path = os.path.join(tmp, f"ncmut_{mut}_{idx}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(not k["ok"], f"sabotage {mut!r} of the counted-claims certificate ({NDOCS[idx][0]}) passed the kernel")
+        print(f"  sabotage {mut:9s} (counted claims, {NDOCS[idx][0][:36]}): {'refused' if not k['ok'] else 'PASSED (!)'}  {k['seconds']} s")
+for doc, why in (({"rows": NAB, "claim": "a"}, "no `history_counts`"),
+                 (ndoc([nrow("a", "1 0 0", 1), nrow("b", "1 1 0", 2)], [("a & ~b", "100/1000")]), "not certified")):
+    try: NC.build(doc); ok(False, f"counted-claims certificate not refused: {why}")
+    except C.Refused as e: ok(why in str(e) or "no single exact probability" in str(e), f"counted-claims certificate refused for another reason ({why}): {e}")
+
+# THE ARITHMETIC OF AN ENTANGLEMENT WITNESS (2026-12-17, qz_wcert.py): the witness is a linear functional of published
+# estimates - the same lines as qz_icert's - and the high end of its interval against 0. Peres' criterion is NOT here.
+import qz_wcert as WC
+from fractions import Fraction as Fr
+def wdoc(vals, sig="0.001", rule="gaussian", **kw):
+    e_ = dict({"estimates": [{"term": t_, "value": v_, "sigma": sig, "ground": "rec"} for t_, v_ in vals.items()], "rule": rule}, **kw)
+    return {"rows": [irow("z1", "ZI"), irow("z2", "IZ")], "claim": "z1 | ~z1", "entanglement": e_}
+wern = lambda p_: {"XX": str(-Fr(p_)), "YY": str(-Fr(p_)), "ZZ": str(-Fr(p_))}
+WDOCS = [  # (label, document, verdict)
+    # (2026-12-20) the vector is NAMED by the document: only such a vector earns the level, and only it is certified
+    ("the Werner state at 0.34", wdoc(wern("0.34"), witness=[1, 0, 0, 1]), "entangled"),
+    ("the Werner state at 0.33: below the threshold", wdoc(wern("0.33"), witness=[1, 0, 0, 1]), "not shown"),
+    ("a singlet with wide errors", wdoc(wern("0.9"), "0.03", witness=[1, 0, 0, 1]), "entangled"),
+    ("the same by chebyshev", wdoc(wern("0.9"), "0.01", "chebyshev", witness=[1, 0, 0, 1]), "entangled"),
+    ("wide errors, no vector named: not shown", wdoc(wern("0.4"), "0.05"), "not shown"),
+    ("another Bell state, another vector", wdoc({"XX": "0.9", "YY": "-0.9", "ZZ": "0.9"}, "0.03", witness=[0, 1, -1, 0]), "entangled"),
+]
+with tempfile.TemporaryDirectory() as tmp:
+    for i_, (label, doc, want) in enumerate(WDOCS):
+        try: m_ = WC.build(doc)
+        except C.Refused as e: ok(False, f"witness, {label}: refused ({e})"); continue
+        text = WC.lean(m_); path = os.path.join(tmp, f"wc{i_}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(m_["verdict"] == want and k["ok"], f"witness, {label}: verdict {m_['verdict']} (expected {want}), kernel {'ok' if k['ok'] else k['output'][:400]}")
+        ok(all(f"#print axioms Cert.{x_}\n" in text for x_ in ("estimate", "sigma", "quantile", "interval", "witness_verdict")) and "Peres" in text and "NOT a theorem" in text,
+           f"witness, {label}: the file does not name every step, or does not say what it is not")
+        print(f"  witness: {label}: {m_['verdict']} at {m_['conf']}, [{float(m_['lo']):.4f}, {float(m_['hi']):.4f}], kernel {'CHECKED' if k['ok'] else 'NOT CHECKED'}  {k['seconds']} s")
+    for where, mut, idx in ((WC, "verdict", 0), (WC, "verdict", 1), (IC, "quantile", 0), (IC, "quantile", 3), (IC, "sigma", 2), (IC, "estimate", 5)):
+        where.MUTANT.clear(); where.MUTANT[mut] = True
+        try: text = WC.lean(WC.build(WDOCS[idx][1]))
+        except C.Refused as e:
+            ok(False, f"sabotage {mut!r} of the witness ({WDOCS[idx][0]}): stopped in the builder ({e}) - it never reached the kernel"); continue
+        finally: where.MUTANT.clear()
+        path = os.path.join(tmp, f"wcmut_{mut}_{idx}.lean")
+        with open(path, "w", encoding="utf-8") as fh: fh.write(text)
+        k = C.kernel_check(path)
+        ok(not k["ok"], f"sabotage {mut!r} of the witness certificate ({WDOCS[idx][0]}) passed the kernel")
+        print(f"  sabotage {mut:9s} (witness, {WDOCS[idx][0][:36]}): {'refused' if not k['ok'] else 'PASSED (!)'}  {k['seconds']} s")
+for doc, why in (({"rows": [irow("z1", "ZI")], "claim": "z1 | ~z1"}, "no `entanglement`"),
+                 (wdoc({"XX": "0.9"}), "not certified"),
+                 (wdoc(wern("0.34")), "no level holds")):
+    try: WC.build(doc); ok(False, f"witness certificate not refused: {why}")
+    except C.Refused as e: ok(why in str(e), f"witness certificate refused for another reason ({why}): {e}")
+
 for n in sorted(times): print(f"  MEASURED kernel time, real dimension {n}: {min(times[n])} - {max(times[n])} s over {len(times[n])} certificates")
 print(f"{n_ok[0] - len(bad)}/{n_ok[0]} checks" + ("" if not bad else f"  RED: {len(bad)}"))
 print("QZ-CERT GREEN" if not bad else "QZ-CERT RED")

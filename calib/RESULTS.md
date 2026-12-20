@@ -224,3 +224,29 @@ refuses it too); more than MAX_R questions in a claim.
 WHAT IS NOT CERTIFIED STILL: a probability on the stabilizer path (the trace of K·E is the trace of K over 2^m on the
 rows that agree and 0 on the others - a count the kernel is not asked for; deferred until a calibration needs a number
 other than 0, 1/2, 1). And no certificate says "the claim is true of the state": a document is a set of declarations.
+
+## Elitzur–Vaidman bomb tester — calib/bomb_ev.py (Logic2, 2026-12-02; written with AI)
+
+Basis (u, l, a): u the bomb's arm, l the other, a absorbed; later questions pulled back through the absorption (the
+judge has no evolution between moments). Judge, against predictions written before the run, and numpy independently:
+live bomb, D clicked → the photon took the other arm TRUE IN EVERY RECORD (1), through the bomb FALSE (0); P(D) = 1/4,
+P(explosion) = 1/2; dud: P(D) = 0; dud with the path asked at moment 1: P(D) = 1/2 (my prediction said 1/4 — my error,
+corrected in the file; judge and numpy agreed on 1/2). Mutant: the bomb as a non-destructive path question gives
+P(other arm | D) = 1/2, not the famous certainty — the judge does not grant the conclusion to a wrong encoding.
+11/11 checks: 7 judge verdicts AS PREDICTED (after the correction), 4 numpy MATCH.
+
+## Distributivity (Birkhoff–von Neumann) and Specker's triangle — calib/distributivity.py, calib/specker_triangle.py (Logic2, 2026-12-02; written with AI)
+
+Distributivity, a qubit in |0>, p = Z+, q = X+, r = X−: q | r TRUE (1); p & (q | r) TRUE (1); (p & q) | (p & r) FALSE (0);
+the law itself: kernel EARNED IF STABLE, QZ stable layer WITHDRAWN (Z and X cannot be asked together), lattice FALSE.
+Control with commuting questions (Z, Z, −Z): the law TRUE in the lattice, the stable verdict kept. numpy MATCH. 6/6.
+Specker's triangle, a qutrit, a b c orthogonal: "exactly one of each pair" — kernel REFUTED IF STABLE, stable layer
+KEPT, lattice FALSE, in three states; "at most one of each pair" and "a | b | c" TRUE (1). 9/9.
+
+## Question order effects in surveys — calib/qq_order_effects.py (Logic2, 2026-12-02; written with AI)
+
+Data: Wang & Busemeyer (2013) Table 1 (Gallup surveys of Moore 2002 + two lab experiments). Q1: the QQ equality recomputed
+— 5 of 6 hold (Clinton–Gore z = −0.11), Rose–Jackson violates (z = 5.4), as published. Q2: the judge's history layer gives
+q = 0 exactly on 12 random documents with order effects in 10. Q3: reciprocity P(b|a) = P(a|b) exact for ray questions,
+broken for planes; the poll breaks it (0.916 vs 0.739), so ray models are rejected (a 2-angle real-plane fit: G ≈ 117 on 4
+df) — Boyer-Kassem, Duchêne & Guerci (2016): only degenerate (rank > 1) models survive. All three AS PREDICTED.
