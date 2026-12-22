@@ -12,7 +12,11 @@ questions asked of it, the answers recorded, and a claim — in both, and says w
 Where the readings disagree, the disagreement is the finding: for example, Kochen–Specker sets are refuted if
 stable and true in the lattice.
 
-The readable account is on [ztljudge.com](https://ztljudge.com).
+The paper: *QZ: a system of two logics — quantum logic and ZTL — in one judge*, v1.1.0,
+[10.5281/zenodo.25446649](https://doi.org/10.5281/zenodo.25446649); all versions:
+[10.5281/zenodo.24730387](https://doi.org/10.5281/zenodo.24730387). The text and the PDF are in `publications/`.
+
+The readable account is on [ztljudge.com/qz](https://ztljudge.com/qz/).
 
 ## What is here
 
@@ -24,6 +28,7 @@ The readable account is on [ztljudge.com](https://ztljudge.com).
     research/chsh/         CHSH and Tsirelson through the judge
     research/pigeonhole/   the quantum pigeonhole through the judge
     calib/                 calibration: published exact answers the judge must reproduce (RESULTS.md)
+    publications/          the paper, every version (md and PDF)
     LITERATURE.md          the published values the work leans on, recomputed independently
     tools/                 the guard and the generators
 

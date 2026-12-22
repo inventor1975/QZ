@@ -193,6 +193,7 @@ import ZTL.ZZetaBridge
 import ZTL.ZDescent
 import ZTL.ZAlgebra
 import ZTL.ZMajority
+import ZTL.ZQuota
 import ZTL.ZSwarmBounds
 import ZTL.Decide
 import ZTL.Pigeonhole

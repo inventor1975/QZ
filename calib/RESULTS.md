@@ -250,3 +250,14 @@ Data: Wang & Busemeyer (2013) Table 1 (Gallup surveys of Moore 2002 + two lab ex
 q = 0 exactly on 12 random documents with order effects in 10. Q3: reciprocity P(b|a) = P(a|b) exact for ray questions,
 broken for planes; the poll breaks it (0.916 vs 0.739), so ray models are rejected (a 2-angle real-plane fit: G ≈ 117 on 4
 df) — Boyer-Kassem, Duchêne & Guerci (2016): only degenerate (rank > 1) models survive. All three AS PREDICTED.
+
+## Voting paradoxes beside CHSH — calib/voting_qz.py (Logic2, 2026-12-22; prediction frozen first, ZTL 2dc32e4)
+
+Question: is Condorcet's cycle a contextual (quantum-like) thing, like Specker's triangle? Answer: no, the likeness is of form.
+- The cycle, one voter drawn at random: each sentence 2/3, each pair 1/3, all three false in the lattice. The sum is
+  2 = k - 1: ON the logical Bell bound (Abramsky-Hardy 2012), not above it. The voters are the joint table.
+- CHSH as four jointly contradictory sentences on a Bell pair: each 1/2 + r2/4, the sum 2 + r2 = 3.414 > 3.
+- No electorate passes the bound: ZTL.ZQuota.logical-bell (twin of ZTL lean/ZQuota.lean, no axioms).
+- The kernel says REFUTED IF STABLE on both "all at once" claims; the QZ layer withdraws it on the Bell pair and keeps
+  it on the cycle (REFUTED IN CONTEXT; the claim there has the order added - bare x & y & z is OPEN in the kernel).
+7 lines as predicted, 0 misses; one of them (V4c, the cycle's half) held emptily, see the script's note.
